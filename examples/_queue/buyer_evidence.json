@@ -1,0 +1,146 @@
+{
+ "_purpose": "Buyer evidence for queue ids 103 to 112. Scores are 0-5 per axis. buyer: named buyer with sourced evidence. demand: market demand; capped at 2 when search_demand.status is unverified. competition: priced competitor anchors with room for an agent offer (5 = clear anchors, 1 = none found). regional: GCC or Canada deadline or adoption pull. Search volume was not measured for any entry (no free source).",
+ "_scored_on": "2026-12-10",
+ "_copilot_studio_capacity": "Copilot Studio capacity: USD 200 per 25,000-credit pack per month (annual billing) or USD 0.01 per credit pay-as-you-go.",
+ "_sources": {
+  "bcg_gcc": {"url": "https://www.bcg.com/publications/2025/ai-at-work-gcc-pilots-to-progress", "verified": "fetched"},
+  "idc_infobip": {"url": "https://www.middleeastainews.com/p/only-10-of-gcc-firms-scale-governed", "verified": "fetched"},
+  "zatca_w25": {"url": "https://zatca.gov.sa/en/MediaCenter/News/Pages/Wave25-E-invoicing.aspx", "verified": "fetched"},
+  "uae_einv": {"url": "https://www.banqup.com/en-be/resources/blog/uae-confirms-phased-e-invoicing-mandate-rollout", "verified": "fetched"},
+  "ms_licensing": {"url": "https://www.microsoft.com/licensing/guidance/microsoft-copilot-studio", "verified": "fetched"},
+  "m365_copilot": {"url": "https://www.microsoft.com/en-us/microsoft-365-copilot/pricing", "verified": "fetched"},
+  "wheniwork": {"url": "https://wheniwork.com/pricing", "verified": "fetched"},
+  "adcustoms": {"url": "https://www.unescap.org/sites/default/d8files/event-documents/AI-Powered%20Document%20Processing%20-%20Jan%202026_Abu%20Dhabi%20Customs_0.pdf", "verified": "fetched"},
+  "zendesk_doc": {"url": "https://support.zendesk.com/hc/en-us/articles/5352026794010-About-automated-resolutions-for-AI-agents", "verified": "fetched"},
+  "zendesk_est": {"url": "https://www.intercom.com/learning-center/zendesk-pricing", "verified": "search-result-only"},
+  "front_price": {"url": "https://www.featurebase.app/blog/front-pricing", "verified": "search-result-only"},
+  "deputy_price": {"url": "https://capterra.com/p/167811/Deputy/pricing/", "verified": "search-result-only"},
+  "leena_price": {"url": "https://www.capterra.com/p/187829/Leena-AI/", "verified": "search-result-only"},
+  "rossum": {"url": "https://rossum.ai/pricing/", "verified": "search-result-only"},
+  "zoho_proc": {"url": "https://www.zoho.com/procurement/pricing", "verified": "search-result-only"},
+  "procurify": {"url": "https://www.procurify.com/blog/procurement-software-pricing-models/", "verified": "search-result-only"},
+  "digicust": {"url": "https://www.digicust.com/en/solutions/ai-document-control", "verified": "search-result-only"},
+  "statcan": {"url": "https://www150.statcan.gc.ca/n1/en/catalogue/11-621-M2026010", "verified": "search-result-only"},
+  "cfib": {"url": "https://www.cfib-fcei.ca/en/research-economic-analysis/ai-adoption", "verified": "search-result-only"},
+  "deloitte_gcc": {"url": "https://www.deloitte.com/middle-east/en/services/tax/research/genai-adoption-in-the-gcc-2026.html", "verified": "search-result-only"},
+  "korn_ferry": {"url": "https://www.kornferry.com/ae/insights/featured-topics/gen-ai-in-the-workplace/gcc-2026-report-gated", "verified": "search-result-only"}
+ },
+ "entries": {
+  "103": {
+   "slug": "shared-inbox-desk-triage",
+   "who_buys": {"summary": "Customer service and shared-mailbox owners: GCC leaders outpace the world in customer service and support agents (BCG), and 75% of surveyed UAE and Saudi enterprises have customer-facing agents (IDC).", "sources": ["bcg_gcc", "idc_infobip"]},
+   "search_demand": {"status": "proxy", "note": "Function-level adoption proxy only, not search volume. No free search-volume source was available this session; paid options to size it later are Ahrefs or Semrush keyword tools (quote-based, not priced here).", "proxy_sources": ["idc_infobip"]},
+   "competitors": [
+    {"name": "Front", "offer": "Shared inbox with AI Copilot add-on and per-conversation Autopilot", "price_basis": "third-party", "price": "Seats about USD 25 / 65 / 105 per month annual, Copilot add-on USD 20 per seat, Autopilot from USD 0.39 per conversation", "source": "front_price"},
+    {"name": "Zendesk AI agents", "offer": "Resolution-based AI agent billing", "price_basis": "third-party", "price": "About USD 1.50 committed to USD 2.00 pay-as-you-go per automated resolution; Zendesk's own article names the unit but not the price", "source": "zendesk_est"},
+    {"name": "Copilot Studio (our stack)", "offer": "Agent plus flow on the client's own tenant", "price_basis": "official", "price": "USD 0.01 per credit, USD 200 per 25,000 credits", "source": "ms_licensing"}
+   ],
+   "regional_pull": {"gcc": "Only 10% of surveyed UAE and Saudi firms scale governed agents with human oversight, so a triage agent that drafts and never auto-sends fits the gap.", "canada": "No Canada-specific buyer evidence found this session; Canadian AI use is 19.2% of firms in Q2 2026 per StatCan (search snippet only).", "sources": ["idc_infobip", "statcan"]},
+   "scores": {"buyer": 4, "demand": 3, "competition": 3, "regional": 3},
+   "total": 13
+  },
+  "104": {
+   "slug": "erp-order-status-answerer",
+   "who_buys": {"summary": "Customer service and sales operations teams that field status questions answered from an ERP; read-only answers lower risk for first agent projects.", "sources": ["bcg_gcc"]},
+   "search_demand": {"status": "proxy", "note": "BCG reports GCC ahead on IT helpdesk and support agents; no order-status-specific demand data. No free search-volume source was available this session; paid options to size it later are Ahrefs or Semrush keyword tools (quote-based, not priced here).", "proxy_sources": ["bcg_gcc"]},
+   "competitors": [
+    {"name": "Microsoft 365 Copilot Business", "offer": "General assistant, no ERP grounding out of the box", "price_basis": "official", "price": "USD 18 per user per month annual (promotional, to 31 Dec 2026, from USD 21)", "source": "m365_copilot"},
+    {"name": "No priced ERP-status agent found", "offer": "Searched only vendor price pages; none located", "price_basis": "unknown", "price": "unknown", "source": "none-found"}
+   ],
+   "regional_pull": {"gcc": "GCC agent pilots are widespread (86% in pilots or workflows per BCG) but ERP-grounded read-only answers were not separately measured.", "canada": "No Canada-specific buyer evidence found this session; Canadian AI use is 19.2% of firms in Q2 2026 per StatCan (search snippet only).", "sources": ["bcg_gcc", "statcan"]},
+   "scores": {"buyer": 3, "demand": 3, "competition": 2, "regional": 2},
+   "total": 10
+  },
+  "105": {
+   "slug": "employee-request-approval-desk",
+   "who_buys": {"summary": "HR and people-operations teams routing travel, transport and leave-type requests to named approvers, with the decision recorded in a tracker.", "sources": ["bcg_gcc", "korn_ferry"]},
+   "search_demand": {"status": "proxy", "note": "HR/people operations is a leading GCC agent function (BCG); Korn Ferry surveyed 105 GCC CHROs. No free search-volume source was available this session; paid options to size it later are Ahrefs or Semrush keyword tools (quote-based, not priced here).", "proxy_sources": ["bcg_gcc", "korn_ferry"]},
+   "competitors": [
+    {"name": "Leena AI", "offer": "HR assistant with workflow and approvals", "price_basis": "quote-only", "price": "Quote-based; Capterra shows a USD 10 per user per month starting price, unverified", "source": "leena_price"}
+   ],
+   "regional_pull": {"gcc": "HR is among the functions where GCC adoption significantly outpaces the global average (BCG).", "canada": "No Canada-specific buyer evidence found this session; Canadian AI use is 19.2% of firms in Q2 2026 per StatCan (search snippet only).", "sources": ["bcg_gcc", "statcan"]},
+   "scores": {"buyer": 3, "demand": 3, "competition": 3, "regional": 3},
+   "total": 12
+  },
+  "106": {
+   "slug": "weekly-coverage-gap-report",
+   "who_buys": {"summary": "Operations managers who need a weekly view of who covers what and where leave or absence leaves a gap. No buyer evidence found this session.", "sources": ["none-found"]},
+   "search_demand": {"status": "unverified", "note": "No demand data for coverage reporting found. No free search-volume source was available this session; paid options to size it later are Ahrefs or Semrush keyword tools (quote-based, not priced here).", "proxy_sources": []},
+   "competitors": [
+    {"name": "When I Work", "offer": "Shift scheduling", "price_basis": "official", "price": "USD 2.50 / 5 / 8 per user per month (Essentials / Pro / Premium)", "source": "wheniwork"},
+    {"name": "Deputy", "offer": "Rostering and time tracking", "price_basis": "third-party", "price": "About USD 5 to 9 per user per month depending on source", "source": "deputy_price"}
+   ],
+   "regional_pull": {"gcc": "No GCC-specific pull found; incumbents are cheap, which leaves little room for a paid agent.", "canada": "No Canada-specific buyer evidence found this session; Canadian AI use is 19.2% of firms in Q2 2026 per StatCan (search snippet only).", "sources": ["statcan"]},
+   "scores": {"buyer": 1, "demand": 2, "competition": 2, "regional": 1},
+   "total": 6
+  },
+  "107": {
+   "slug": "rfq-intake-quote-comparer",
+   "who_buys": {"summary": "Procurement teams that receive supplier quotes by email in mixed formats and need them normalized into one comparison. No buyer evidence found this session beyond priced tools existing.", "sources": ["none-found"]},
+   "search_demand": {"status": "unverified", "note": "No demand data specific to RFQ intake found. No free search-volume source was available this session; paid options to size it later are Ahrefs or Semrush keyword tools (quote-based, not priced here).", "proxy_sources": []},
+   "competitors": [
+    {"name": "Zoho Procurement", "offer": "RFQ and purchasing workflow", "price_basis": "third-party", "price": "USD 50 per user per month (Premium)", "source": "zoho_proc"},
+    {"name": "Procurify", "offer": "Spend and purchase request platform", "price_basis": "quote-only", "price": "Per-user pricing not published, quote-based", "source": "procurify"}
+   ],
+   "regional_pull": {"gcc": "Priced competitors exist, so there is an anchor; no regional deadline or mandate drives urgency.", "canada": "No Canada-specific buyer evidence found this session; Canadian AI use is 19.2% of firms in Q2 2026 per StatCan (search snippet only).", "sources": ["statcan"]},
+   "scores": {"buyer": 1, "demand": 2, "competition": 4, "regional": 2},
+   "total": 9
+  },
+  "108": {
+   "slug": "hr-policy-leave-assistant",
+   "who_buys": {"summary": "HR teams and employees asking policy and leave-balance questions in Teams; HR is a region-leading agent function and CHROs are actively surveyed.", "sources": ["bcg_gcc", "korn_ferry"]},
+   "search_demand": {"status": "proxy", "note": "Adoption proxy only: BCG says GCC significantly outpaces the global average for HR and people-operations agents. No free search-volume source was available this session; paid options to size it later are Ahrefs or Semrush keyword tools (quote-based, not priced here).", "proxy_sources": ["bcg_gcc", "korn_ferry"]},
+   "competitors": [
+    {"name": "Leena AI", "offer": "HR assistant, Dubai-headquartered per press, HRMS integrations", "price_basis": "quote-only", "price": "Quote-based; Capterra shows USD 10 per user per month starting, unverified", "source": "leena_price"},
+    {"name": "Copilot Studio (our stack)", "offer": "Agent grounded on HR policy plus a leave table", "price_basis": "official", "price": "USD 0.01 per credit, USD 200 per 25,000 credits", "source": "ms_licensing"}
+   ],
+   "regional_pull": {"gcc": "GCC HR agent adoption is above the global average; Korn Ferry notes many GCC organizations are stuck between experiment and scale.", "canada": "No Canada-specific buyer evidence found this session; Canadian AI use is 19.2% of firms in Q2 2026 per StatCan (search snippet only).", "sources": ["bcg_gcc", "korn_ferry", "statcan"]},
+   "scores": {"buyer": 4, "demand": 4, "competition": 3, "regional": 3},
+   "total": 14
+  },
+  "109": {
+   "slug": "shipping-document-verifier",
+   "who_buys": {"summary": "Freight forwarders, customs brokers and importers who cross-check invoice, packing list and bill of lading before submission.", "sources": ["adcustoms"]},
+   "search_demand": {"status": "proxy", "note": "Abu Dhabi Customs presented AI document processing across invoices, packing lists, bills of lading and certificates of origin in January 2026 (UNESCAP event deck). No free search-volume source was available this session; paid options to size it later are Ahrefs or Semrush keyword tools (quote-based, not priced here).", "proxy_sources": ["adcustoms"]},
+   "competitors": [
+    {"name": "Digicust", "offer": "AI document control and mismatch flagging", "price_basis": "unknown", "price": "Not published in sources found", "source": "digicust"}
+   ],
+   "regional_pull": {"gcc": "A GCC customs authority is itself automating the same document set, which signals buyers must pre-check to match.", "canada": "No Canada-specific buyer evidence found this session; Canadian AI use is 19.2% of firms in Q2 2026 per StatCan (search snippet only).", "sources": ["adcustoms", "statcan"]},
+   "scores": {"buyer": 3, "demand": 3, "competition": 2, "regional": 4},
+   "total": 12
+  },
+  "110": {
+   "slug": "outbound-recipient-guard",
+   "who_buys": {"summary": "Compliance and IT owners who must stop an agent mailing the wrong external party; governance is the stated blocker in GCC agent scaling.", "sources": ["idc_infobip", "deloitte_gcc"]},
+   "search_demand": {"status": "proxy", "note": "IDC: only 10% of 159 surveyed UAE and Saudi firms scale governed agents with human oversight. No free search-volume source was available this session; paid options to size it later are Ahrefs or Semrush keyword tools (quote-based, not priced here).", "proxy_sources": ["idc_infobip"]},
+   "competitors": [
+    {"name": "No standalone priced guard found", "offer": "Searched only; guard features sit inside DLP suites whose prices were not retrieved", "price_basis": "unknown", "price": "unknown", "source": "none-found"}
+   ],
+   "regional_pull": {"gcc": "Governance gap named directly in IDC's fieldwork (July 2026).", "canada": "No Canada-specific buyer evidence found this session; Canadian AI use is 19.2% of firms in Q2 2026 per StatCan (search snippet only).", "sources": ["idc_infobip", "statcan"]},
+   "scores": {"buyer": 3, "demand": 3, "competition": 1, "regional": 3},
+   "total": 10
+  },
+  "111": {
+   "slug": "einvoice-readiness-checker",
+   "who_buys": {"summary": "Finance teams in firms inside the UAE and Saudi e-invoicing waves that need invoice data complete before an accredited provider transmits it. UNVERIFIED: which party each mandate binds (issuer or recipient) was not checked; the duty is likely on the issuer, so the strongest fit may be a firm checking its own outgoing invoice data, with an inbound supplier-invoice check a weaker link.", "sources": ["zatca_w25", "uae_einv", "deloitte_gcc"]},
+   "search_demand": {"status": "proxy", "note": "Regulatory deadline proxy, not search volume: No free search-volume source was available this session; paid options to size it later are Ahrefs or Semrush keyword tools (quote-based, not priced here).", "proxy_sources": ["zatca_w25", "uae_einv"]},
+   "competitors": [
+    {"name": "Rossum", "offer": "Invoice data capture", "price_basis": "quote-only", "price": "Custom quote; a third-party estimate near USD 18,000 per year is unverified", "source": "rossum"}
+   ],
+   "regional_pull": {"gcc": "KSA wave 25: VAT revenue over SAR 187,500 in 2022 to 2025, integrate with Fatoora by 1 Feb 2027. UAE phase 1: revenue AED 50m or more, provider by 30 Oct 2026, mandatory from 1 Jan 2027, smaller firms 1 Jul 2027.", "canada": "No Canada-specific buyer evidence found this session; Canadian AI use is 19.2% of firms in Q2 2026 per StatCan (search snippet only).", "sources": ["zatca_w25", "uae_einv", "statcan"]},
+   "scores": {"buyer": 3, "demand": 3, "competition": 3, "regional": 4},
+   "total": 13
+  },
+  "112": {
+   "slug": "customer-po-confirmation-checker",
+   "who_buys": {"summary": "Sales-order teams comparing a customer purchase order against an order confirmation before it is sent. No buyer evidence found this session.", "sources": ["none-found"]},
+   "search_demand": {"status": "unverified", "note": "No demand data found. No free search-volume source was available this session; paid options to size it later are Ahrefs or Semrush keyword tools (quote-based, not priced here).", "proxy_sources": []},
+   "competitors": [
+    {"name": "No priced competitor found", "offer": "Searched only; none located", "price_basis": "unknown", "price": "unknown", "source": "none-found"}
+   ],
+   "regional_pull": {"gcc": "No regional pull evidence found.", "canada": "No Canada-specific buyer evidence found this session; Canadian AI use is 19.2% of firms in Q2 2026 per StatCan (search snippet only).", "sources": ["statcan"]},
+   "scores": {"buyer": 1, "demand": 2, "competition": 1, "regional": 1},
+   "total": 5
+  }
+ }
+}

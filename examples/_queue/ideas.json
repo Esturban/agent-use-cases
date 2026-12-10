@@ -21,7 +21,9 @@
     "subagents": "ordered list of subagent entry ids dispatched by this supervisor (supervisor entries only)",
     "synthetic_data": "what synthetic dataset to generate for testing and demos -- specific about volume, fields, and deliberate anomalies to inject",
     "free_api": "public API used for real-data grounding (null if none); includes auth requirements and usage limits",
-    "gradio_ready": "true if this agent is a strong Gradio / Hugging Face Spaces demo candidate (clean I/O, visible output, safe for public)"
+    "gradio_ready": "true if this agent is a strong Gradio / Hugging Face Spaces demo candidate (clean I/O, visible output, safe for public)",
+    "buyer_evidence_ref": "id of this entry in buyer_evidence.json (ids 103 and above); that file holds who buys, search demand, competitor offers with prices and sources, and the four 0-5 scores",
+    "buyer_score_total": "sum of the four buyer-evidence scores, 0 to 20; search volume is unverified for every entry, see buyer_evidence.json _purpose"
   },
   "_data_sourcing_notes": {
     "_purpose": "Research context for enterprise-domain examples (44+). Documents free public APIs, synthetic data patterns, and Gradio deployment guidance so every pending entry can be implemented without a paid data subscription.",
@@ -1510,6 +1512,198 @@
       "free_api": null,
       "gradio_ready": false,
       "prerequisites": [1, 25]
+    },
+    {
+      "id": 103,
+      "slug": "103-shared-inbox-desk-triage",
+      "status": "pending",
+      "priority": "high",
+      "framework": "openai-sdk",
+      "domain": "customer-service",
+      "role": "standalone",
+      "harness_focus": "routing plus do-not-auto-send gate: classify each inbound mail to a desk queue, draft an acknowledgement, and hold any outbound reply as a draft until a human releases it",
+      "description": "Triage a shared mailbox: classify each message by desk, urgency and sender type, write a queue record, and draft an acknowledgement that stays a draft until a person approves it.",
+      "synthetic_data": "12 mails across 4 desks including 2 duplicates, 1 out-of-office auto-reply and 1 mail that matches no desk, to exercise the fallback queue.",
+      "free_api": null,
+      "gradio_ready": true,
+      "prerequisites": [
+        5,
+        90
+      ],
+      "buyer_evidence_ref": "103",
+      "buyer_score_total": 13
+    },
+    {
+      "id": 104,
+      "slug": "104-erp-order-status-answerer",
+      "status": "pending",
+      "priority": "medium",
+      "framework": "langgraph",
+      "domain": "sales-ops",
+      "role": "standalone",
+      "harness_focus": "read-only tool grounding: every answer must come from a lookup tool result with the record key quoted, and the agent has no write tool at all",
+      "description": "Answer order and delivery status questions from a mock ERP read endpoint, quote the record it used, and say plainly when no record is found instead of guessing.",
+      "synthetic_data": "40 mock orders in a JSON store, 6 questions including a missing order number, a closed order and a request that asks the agent to change a date (must be refused).",
+      "free_api": null,
+      "gradio_ready": true,
+      "prerequisites": [
+        1
+      ],
+      "buyer_evidence_ref": "104",
+      "buyer_score_total": 10
+    },
+    {
+      "id": 105,
+      "slug": "105-employee-request-approval-desk",
+      "status": "pending",
+      "priority": "medium",
+      "framework": "langgraph",
+      "domain": "hr-operations",
+      "role": "standalone",
+      "harness_focus": "approval gate with tracker write: extract a request, route to the approver tier by cost and policy, and write the decision to a tracker only after the human decision is recorded",
+      "description": "Turn emailed travel, transport and leave-type requests into structured requests, pick the approver tier, hold for approval, then record the outcome in a tracker.",
+      "synthetic_data": "10 requests across 3 request types with 2 over the auto-approve limit and 1 with missing dates.",
+      "free_api": null,
+      "gradio_ready": true,
+      "prerequisites": [
+        90
+      ],
+      "buyer_evidence_ref": "105",
+      "buyer_score_total": 12
+    },
+    {
+      "id": 106,
+      "slug": "106-weekly-coverage-gap-report",
+      "status": "pending",
+      "priority": "low",
+      "framework": "openai-sdk",
+      "domain": "operations",
+      "role": "standalone",
+      "harness_focus": "deterministic aggregation before narration: Python computes who covers what each day, the model only writes the weekly gap summary from those numbers",
+      "description": "Read a team roster and leave calendar, compute daily coverage per duty, and write a weekly report that names every gap and who could cover it.",
+      "synthetic_data": "8 people, 3 duties, 2 weeks of leave with 2 deliberate zero-cover days.",
+      "free_api": null,
+      "gradio_ready": true,
+      "prerequisites": [
+        22
+      ],
+      "buyer_evidence_ref": "106",
+      "buyer_score_total": 6
+    },
+    {
+      "id": 107,
+      "slug": "107-rfq-intake-quote-comparer",
+      "status": "pending",
+      "priority": "medium",
+      "framework": "langgraph",
+      "domain": "procurement",
+      "role": "standalone",
+      "harness_focus": "structured extraction across heterogeneous inputs plus normalization: quotes arrive in different shapes and units, are mapped to one schema, and incomplete quotes are flagged instead of filled in",
+      "description": "Extract supplier quotes from mixed mail bodies into one comparison table, normalize units and currency with a fixed rate table, and flag missing terms for a buyer to resolve.",
+      "synthetic_data": "5 supplier quotes for one RFQ, one with a different unit, one with no delivery term, one in a second currency.",
+      "free_api": null,
+      "gradio_ready": true,
+      "prerequisites": [
+        7
+      ],
+      "buyer_evidence_ref": "107",
+      "buyer_score_total": 9
+    },
+    {
+      "id": 108,
+      "slug": "108-hr-policy-leave-assistant",
+      "status": "pending",
+      "priority": "high",
+      "framework": "openai-sdk",
+      "domain": "hr-operations",
+      "role": "standalone",
+      "harness_focus": "grounding with citations plus a scoped lookup tool: policy answers cite the policy section, and leave balance comes only from a tool keyed to the signed-in employee",
+      "description": "Answer HR policy questions from a short policy corpus with section citations, and read a leave balance for the asking employee only, refusing to read anyone else's.",
+      "synthetic_data": "6 policy sections, 5 employees, 8 questions including one asking for another employee's balance and one outside the policy corpus.",
+      "free_api": null,
+      "gradio_ready": true,
+      "prerequisites": [
+        23
+      ],
+      "buyer_evidence_ref": "108",
+      "buyer_score_total": 14
+    },
+    {
+      "id": 109,
+      "slug": "109-shipping-document-verifier",
+      "status": "pending",
+      "priority": "medium",
+      "framework": "langgraph",
+      "domain": "logistics",
+      "role": "standalone",
+      "harness_focus": "cross-document consistency check: deterministic field comparison across invoice, packing list and bill of lading, with the model only explaining each mismatch in plain words",
+      "description": "Compare quantity, weight, value, consignee and description across three shipping documents, list each mismatch with both values, and mark the shipment ready or hold.",
+      "synthetic_data": "4 shipments: 1 clean, 1 carton count mismatch (120 vs 132), 1 value mismatch, 1 missing document.",
+      "free_api": null,
+      "gradio_ready": true,
+      "prerequisites": [
+        45
+      ],
+      "buyer_evidence_ref": "109",
+      "buyer_score_total": 12
+    },
+    {
+      "id": 110,
+      "slug": "110-outbound-recipient-guard",
+      "status": "pending",
+      "priority": "medium",
+      "framework": "openai-sdk",
+      "domain": "governance",
+      "role": "standalone",
+      "harness_focus": "guardrail as a separate gate: an allowlist check runs after the agent drafts and before any send, and a refused send is logged as refused, never as sent",
+      "description": "Check every drafted outbound message against a recipient allowlist and domain rules, block and log any that fail, and prove with a log that no blocked message was sent.",
+      "synthetic_data": "20 drafts: 12 to allowed addresses, 5 to lookalike domains, 2 with an extra cc, 1 to an empty recipient.",
+      "free_api": null,
+      "gradio_ready": true,
+      "prerequisites": [
+        90
+      ],
+      "buyer_evidence_ref": "110",
+      "buyer_score_total": 10
+    },
+    {
+      "id": 111,
+      "slug": "111-einvoice-readiness-checker",
+      "status": "pending",
+      "priority": "high",
+      "framework": "langgraph",
+      "domain": "finance-accounting",
+      "role": "standalone",
+      "harness_focus": "checklist validation with deterministic rules: required invoice fields are tested in code against a configurable checklist, the model only extracts fields and writes the fix request to the supplier",
+      "description": "Extract fields from invoice text (an incoming supplier invoice or an outgoing draft), test them against a configurable e-invoicing readiness checklist, and draft a fix request listing exactly which fields fail. It pre-checks data and does not transmit or certify anything.",
+      "synthetic_data": "10 invoices: 6 complete, 2 missing a tax registration number, 1 with a line total that does not sum, 1 with an unreadable date.",
+      "free_api": null,
+      "gradio_ready": true,
+      "prerequisites": [
+        3,
+        45
+      ],
+      "buyer_evidence_ref": "111",
+      "buyer_score_total": 13
+    },
+    {
+      "id": 112,
+      "slug": "112-customer-po-confirmation-checker",
+      "status": "pending",
+      "priority": "low",
+      "framework": "langgraph",
+      "domain": "sales-ops",
+      "role": "standalone",
+      "harness_focus": "two-document reconciliation: compare a customer purchase order to an order confirmation line by line and block release when a price or quantity differs",
+      "description": "Compare a customer PO against a drafted order confirmation, list every price, quantity and date difference, and block release until a person resolves each one.",
+      "synthetic_data": "6 PO and confirmation pairs, 3 identical, 2 with a price difference, 1 with a missing line.",
+      "free_api": null,
+      "gradio_ready": true,
+      "prerequisites": [
+        45
+      ],
+      "buyer_evidence_ref": "112",
+      "buyer_score_total": 5
     }
   ]
 }
