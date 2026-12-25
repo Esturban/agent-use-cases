@@ -28,10 +28,12 @@ Approval routing is fully deterministic from the LLM output:
 | Condition | Approval Tier |
 |-----------|---------------|
 | Clean + total < $10,000 | `auto_approve` |
-| Warn + total < $25,000 | `line_manager` |
-| Warn + total ≥ $25,000 | `finance_controller` |
+| Clean or warn + total < $25,000 | `line_manager` |
+| Clean or warn + total ≥ $25,000 | `finance_controller` |
 | Block + total < $50,000 | `finance_controller` |
 | Block + total ≥ $50,000 | `vp_finance` |
+
+A clean invoice goes to the line manager from $10,000 and to the finance controller from $25,000.
 
 ## How to Run
 
@@ -44,7 +46,7 @@ python examples/45-ap-invoice-processor/main.py
 
 The demo covers four scenarios:
 
-1. **Clean match** — 4 cloud servers, $8,400, auto-approved
-2. **Quantity short** — 100 chairs billed, only 85 received, line manager review
-3. **Price variance** — consulting rate $421.25 vs PO $375.00, finance controller
-4. **Missing GR** — software licences, no goods receipt on record, finance controller
+1. **Clean match**: 4 cloud servers, $8,400, auto-approved
+2. **Quantity short**: 100 chairs billed, only 85 received, line manager review
+3. **Price variance and missing GR**: consulting rate $421.25 vs PO $375.00, no goods receipt on record, finance controller
+4. **Clean match, $10,000 or more**: 50 software licences, $22,000, line manager review

@@ -2,6 +2,7 @@ import json
 import os
 
 from openai import OpenAI
+from pydantic import BaseModel
 
 from .prompts import BOARD_SYSTEM, CONTRACT_SYSTEM, DILIGENCE_SYSTEM, FINANCIAL_SYSTEM
 from .schema import (
@@ -19,17 +20,14 @@ _MODEL = "gpt-4.1-nano"
 _CONFIDENCE_THRESHOLD = 0.6
 
 
-def _call(system: str, user: str, schema_name: str, schema: dict) -> str:
-    resp = _client.chat.completions.create(
+def _call(system: str, user: str, schema: type[BaseModel]) -> str:
+    resp = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {"name": schema_name, "strict": True, "schema": schema},
-        },
+        response_format=schema,
     )
     return resp.choices[0].message.content
 
@@ -38,8 +36,7 @@ def _review_contract(deal: DealInput) -> ContractReview:
     raw = _call(
         CONTRACT_SYSTEM,
         deal.contract_text,
-        "ContractReview",
-        ContractReview.model_json_schema(),
+        ContractReview,
     )
     return ContractReview.model_validate_json(raw)
 
@@ -48,8 +45,7 @@ def _run_due_diligence(deal: DealInput) -> DueDiligenceReport:
     raw = _call(
         DILIGENCE_SYSTEM,
         json.dumps({"company": deal.company_name, "documents": deal.diligence_documents}),
-        "DueDiligenceReport",
-        DueDiligenceReport.model_json_schema(),
+        DueDiligenceReport,
     )
     return DueDiligenceReport.model_validate_json(raw)
 
@@ -58,8 +54,7 @@ def _build_financial_model(deal: DealInput) -> FinancialModel:
     raw = _call(
         FINANCIAL_SYSTEM,
         json.dumps({"company": deal.company_name, "financial_summary": deal.financial_summary}),
-        "FinancialModel",
-        FinancialModel.model_json_schema(),
+        FinancialModel,
     )
     return FinancialModel.model_validate_json(raw)
 
@@ -76,7 +71,7 @@ def _write_board_memo(
         "due_diligence": diligence.model_dump(),
         "financial_model": financials.model_dump(),
     }
-    raw = _call(BOARD_SYSTEM, json.dumps(payload), "BoardMemo", BoardMemo.model_json_schema())
+    raw = _call(BOARD_SYSTEM, json.dumps(payload), BoardMemo)
     return BoardMemo.model_validate_json(raw)
 
 

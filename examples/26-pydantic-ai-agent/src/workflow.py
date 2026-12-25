@@ -8,22 +8,24 @@ uses LangChain's with_structured_output() — same result, different entry point
 
 Key difference from LangChain:
   - LangChain: model.with_structured_output(Schema)  → runnable chain
-  - PydanticAI: Agent(model, result_type=Schema)       → typed Agent object
+  - PydanticAI: Agent(model, output_type=Schema)       → typed Agent object
 """
 import os
 
 from pydantic_ai import Agent
-from pydantic_ai.models.openai import OpenAIModel
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.openai import OpenAIProvider
 
 from .schema import Invoice
 
 
 def create_agent(model_name: str = "gpt-4.1-nano") -> Agent:
     """Build a PydanticAI Agent whose return type is Invoice."""
-    model = OpenAIModel(model_name, api_key=os.environ["OPENAI_API_KEY"])
+    provider = OpenAIProvider(api_key=os.environ["OPENAI_API_KEY"])
+    model = OpenAIChatModel(model_name, provider=provider)
     return Agent(
         model,
-        result_type=Invoice,
+        output_type=Invoice,
         system_prompt=(
             "You are an invoice parsing assistant. "
             "Extract all fields exactly as stated in the document. "
@@ -45,4 +47,4 @@ def extract(invoice_text: str, model_name: str = "gpt-4.1-nano") -> Invoice:
     """
     agent = create_agent(model_name)
     result = agent.run_sync(f"Extract the invoice fields from the following:\n\n{invoice_text}")
-    return result.data
+    return result.output

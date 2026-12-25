@@ -7,10 +7,10 @@ _WB_URL = (
 )
 
 _WGI_INDICATORS = {
-    "political_stability": "PV.EST",
-    "rule_of_law": "RL.EST",
-    "control_of_corruption": "CC.EST",
-    "regulatory_quality": "RQ.EST",
+    "political_stability": "GOV_WGI_PV.EST",
+    "rule_of_law": "GOV_WGI_RL.EST",
+    "control_of_corruption": "GOV_WGI_CC.EST",
+    "regulatory_quality": "GOV_WGI_RQ.EST",
 }
 
 _COUNTRY_MAP = {

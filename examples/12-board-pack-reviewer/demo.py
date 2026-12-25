@@ -30,8 +30,8 @@ MODELS = [
     "openai/gpt-5.4-nano",
     "openai/gpt-4.1-nano",
     "openai/gpt-4o",
-    "anthropic/claude-haiku-4-5",
-    "google/gemini-flash-1.5",
+    "anthropic/claude-haiku-4.5",
+    "google/gemini-2.5-flash-lite",
     "minimax/minimax-m3",
 ]
 

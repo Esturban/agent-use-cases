@@ -11,7 +11,7 @@ _MODEL = "gpt-4.1-nano"
 
 
 def _analyst(system: str, topic: str, reports: list[str]) -> AnalystOpinion:
-    response = _client.chat.completions.create(
+    response = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": system},
@@ -20,11 +20,7 @@ def _analyst(system: str, topic: str, reports: list[str]) -> AnalystOpinion:
                 "content": json.dumps({"topic": topic, "reports": reports}),
             },
         ],
-        response_format={"type": "json_schema", "json_schema": {
-            "name": "AnalystOpinion",
-            "strict": True,
-            "schema": AnalystOpinion.model_json_schema(),
-        }},
+        response_format=AnalystOpinion,
     )
     return AnalystOpinion.model_validate_json(response.choices[0].message.content)
 
@@ -53,16 +49,12 @@ def synthesise(
         "bear": bear.model_dump(),
         "risk": risk.model_dump(),
     }
-    response = _client.chat.completions.create(
+    response = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": SYNTHESIS_SYSTEM},
             {"role": "user", "content": json.dumps(payload)},
         ],
-        response_format={"type": "json_schema", "json_schema": {
-            "name": "BoardMemo",
-            "strict": True,
-            "schema": BoardMemo.model_json_schema(),
-        }},
+        response_format=BoardMemo,
     )
     return BoardMemo.model_validate_json(response.choices[0].message.content)

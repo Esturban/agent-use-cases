@@ -1,7 +1,11 @@
 import argparse
 import json
 
-from src.workflow import run
+from dotenv import load_dotenv
+
+load_dotenv()
+
+from src.workflow import run  # noqa: E402
 
 
 def main() -> None:

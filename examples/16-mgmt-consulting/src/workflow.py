@@ -14,7 +14,7 @@ def run(operational_profile: str) -> CostOptimizationReport:
         CostOptimizationReport with quick_wins, major_projects, fill_ins, thankless_tasks
     """
     llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0)
-    consultant = CONSULTANT_SYSTEM | llm.with_structured_output(CostOptimizationReport)
+    consultant = llm.with_structured_output(CostOptimizationReport)
     return consultant.invoke(
-        HumanMessage(content="Operational profile:\n\n" + operational_profile)
+        [CONSULTANT_SYSTEM, HumanMessage(content="Operational profile:\n\n" + operational_profile)]
     )

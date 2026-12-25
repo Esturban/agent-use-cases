@@ -22,8 +22,8 @@ _build_projection()          [gpt-4o-mini, OpenAI]
      |
      +---> _extract_key_claims()
                |
-               +---> _validate_claim(claim_1) -> [gpt-4o-mini | mistral-7b | llama-3.1-8b]
-               +---> _validate_claim(claim_2) -> [gpt-4o-mini | mistral-7b | llama-3.1-8b]
+               +---> _validate_claim(claim_1) -> [gpt-4o-mini | mistral-small | llama-3.1-8b]
+               +---> _validate_claim(claim_2) -> [gpt-4o-mini | mistral-small | llama-3.1-8b]
                ...   (all claims validated in parallel; each fans out to 3 models)
      |
      v
@@ -86,7 +86,7 @@ OPENROUTER_API_KEY=sk-or-...
 
 Both keys are required:
 - `OPENAI_API_KEY` — primary generation (gpt-4o-mini for projection and persona materials)
-- `OPENROUTER_API_KEY` — multi-model claim validation (gpt-4o-mini + mistral-7b + llama-3.1-8b via OpenRouter)
+- `OPENROUTER_API_KEY` — multi-model claim validation (gpt-4o-mini + mistral-small + llama-3.1-8b via OpenRouter)
 
 ### 2. Install dependencies
 
@@ -162,13 +162,13 @@ OUTREACH PACKAGE: ClearPath AI
   [PASS] ARR will reach $3,400,000 by end of Year 1.
   Dissenters: 0 / 3
     openai/gpt-4o-mini                          confirmed       conf=0.88
-    mistralai/mistral-7b-instruct               confirmed       conf=0.81
+    mistralai/mistral-small-3.2-24b-instruct    confirmed       conf=0.81
     meta-llama/llama-3.1-8b-instruct            confirmed       conf=0.79
 
   [FLAG] EBITDA will reach $-462,400 by Year 3.
   Dissenters: 2 / 3
     openai/gpt-4o-mini                          disputed        conf=0.72
-    mistralai/mistral-7b-instruct               disputed        conf=0.68
+    mistralai/mistral-small-3.2-24b-instruct    disputed        conf=0.68
     meta-llama/llama-3.1-8b-instruct            confirmed       conf=0.61
 
 [Flagged Claims -- 2+ models disputed]

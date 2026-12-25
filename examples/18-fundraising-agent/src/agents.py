@@ -14,9 +14,12 @@ def draft_for_persona(
 ) -> FundraisingMaterials:
     """Draft fundraising materials tailored to the given investor persona."""
     system = SystemMessage(PERSONA_PROMPTS[persona])
-    drafter = system | llm.with_structured_output(FundraisingMaterials)
+    drafter = llm.with_structured_output(FundraisingMaterials)
     return drafter.invoke(
-        HumanMessage(
-            content=f"Company brief:\n\n{brief}\n\nDraft materials for target_persona='{persona}'"
-        )
+        [
+            system,
+            HumanMessage(
+                content=f"Company brief:\n\n{brief}\n\nDraft materials for target_persona='{persona}'"
+            ),
+        ]
     )

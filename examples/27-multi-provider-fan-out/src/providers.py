@@ -5,7 +5,7 @@ from .schema import ModelConsensus, StrategicOpinion
 
 MODELS = [
     "openai/gpt-4.1-nano",
-    "mistralai/mistral-7b-instruct",
+    "mistralai/mistral-small-3.2-24b-instruct",
     "meta-llama/llama-3.1-8b-instruct",
 ]
 

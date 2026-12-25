@@ -113,14 +113,14 @@ TOOL_DEFINITIONS: list[dict] = [
                         "description": "The package name to install (e.g. 'requests').",
                     },
                     "version": {
-                        "type": "string",
+                        "type": ["string", "null"],
                         "description": (
                             "Exact version to pin (e.g. '2.31.0'). "
-                            "Omit to install the latest available version."
+                            "Null installs the latest available version."
                         ),
                     },
                 },
-                "required": ["package"],
+                "required": ["package", "version"],
                 "additionalProperties": False,
             },
             "strict": True,
@@ -195,14 +195,14 @@ TOOL_DEFINITIONS: list[dict] = [
                 "type": "object",
                 "properties": {
                     "filter_pattern": {
-                        "type": "string",
+                        "type": ["string", "null"],
                         "description": (
                             "Optional pytest -k expression to run a subset of tests "
-                            "(e.g. 'test_auth'). Omit to run the full suite."
+                            "(e.g. 'test_auth'). Null runs the full suite."
                         ),
                     },
                 },
-                "required": [],
+                "required": ["filter_pattern"],
                 "additionalProperties": False,
             },
             "strict": True,

@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 
 from openai import OpenAI
+from pydantic import BaseModel
 
 from .prompts import EXPOSURE_SYSTEM, EXTRACTION_SYSTEM, STATE_UPDATE_SYSTEM
 from .schema import (
@@ -22,6 +23,14 @@ _client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 _MODEL = "gpt-4.1-nano"
 
 
+class NewObligationList(BaseModel):
+    obligations: list[NewObligation]
+
+
+class ContractExposureList(BaseModel):
+    exposures: list[ContractExposure]
+
+
 def _extract_obligations(
     update: RegulatoryUpdate,
     register: ObligationRegister,
@@ -33,31 +42,13 @@ def _extract_obligations(
             "existing_obligations": [o.model_dump() for o in register.obligations],
         }
     )
-    array_schema = {
-        "type": "object",
-        "properties": {
-            "obligations": {
-                "type": "array",
-                "items": NewObligation.model_json_schema(),
-            }
-        },
-        "required": ["obligations"],
-        "additionalProperties": False,
-    }
-    resp = _client.chat.completions.create(
+    resp = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": EXTRACTION_SYSTEM},
             {"role": "user", "content": user_message},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "NewObligationList",
-                "strict": True,
-                "schema": array_schema,
-            },
-        },
+        response_format=NewObligationList,
     )
     data = json.loads(resp.choices[0].message.content)
     return [NewObligation.model_validate(o) for o in data["obligations"]]
@@ -74,31 +65,13 @@ def _assess_exposure(
             "contracts": contracts,
         }
     )
-    array_schema = {
-        "type": "object",
-        "properties": {
-            "exposures": {
-                "type": "array",
-                "items": ContractExposure.model_json_schema(),
-            }
-        },
-        "required": ["exposures"],
-        "additionalProperties": False,
-    }
-    resp = _client.chat.completions.create(
+    resp = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": EXPOSURE_SYSTEM},
             {"role": "user", "content": user_message},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "ContractExposureList",
-                "strict": True,
-                "schema": array_schema,
-            },
-        },
+        response_format=ContractExposureList,
     )
     data = json.loads(resp.choices[0].message.content)
     exposures = [ContractExposure.model_validate(e) for e in data["exposures"]]
@@ -137,20 +110,13 @@ def _update_state(
             "today": date.today().isoformat(),
         }
     )
-    resp = _client.chat.completions.create(
+    resp = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": STATE_UPDATE_SYSTEM},
             {"role": "user", "content": user_message},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "ComplianceState",
-                "strict": True,
-                "schema": ComplianceState.model_json_schema(),
-            },
-        },
+        response_format=ComplianceState,
     )
     return ComplianceState.model_validate_json(resp.choices[0].message.content)
 
