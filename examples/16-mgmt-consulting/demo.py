@@ -31,10 +31,10 @@ SYSTEM_PROMPT = (
 MODELS = [
     "openai/gpt-5.4-nano",
     "openai/gpt-4.1-nano",
-    "anthropic/claude-haiku-4-5",
-    "google/gemini-flash-1.5",
+    "anthropic/claude-haiku-4.5",
+    "google/gemini-2.5-flash-lite",
     "minimax/minimax-m3",
-    "mistralai/mistral-7b-instruct",
+    "mistralai/mistral-small-3.2-24b-instruct",
 ]
 
 SAMPLE_BRIEF = """OPERATIONAL REVIEW — MAJD DEVELOPMENT COMPANY

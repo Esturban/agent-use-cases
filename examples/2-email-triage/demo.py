@@ -51,9 +51,9 @@ CATEGORY_EMOJI = {
 }
 
 MODELS = [
-    "anthropic/claude-haiku-4-5",
-    "google/gemini-flash-1.5",
-    "mistralai/mistral-7b-instruct",
+    "anthropic/claude-haiku-4.5",
+    "google/gemini-2.5-flash-lite",
+    "mistralai/mistral-small-3.2-24b-instruct",
 ]
 
 
