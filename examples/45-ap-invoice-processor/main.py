@@ -6,7 +6,7 @@ from src.workflow import run
 
 load_dotenv()
 
-# Scenario 1: Clean match — ACME-001 cloud servers
+# Scenario 1: Clean match, ACME-001 cloud servers
 INVOICE_1 = """
 ACME Tech Supplies
 Vendor ID: ACME-001
@@ -20,7 +20,7 @@ Line Items:
 Invoice Total: $8,400.00 USD
 """
 
-# Scenario 2: Quantity short — BETA-002 office furniture (GR shows 85 of 100 received)
+# Scenario 2: Quantity short, BETA-002 office furniture (GR shows 85 of 100 received)
 INVOICE_2 = """
 Beta Office Solutions
 Vendor ID: BETA-002
@@ -34,7 +34,8 @@ Line Items:
 Invoice Total: $15,000.00 USD
 """
 
-# Scenario 3: Price variance — GAMMA-003 consulting (invoiced $421.25/hr vs PO $375/hr)
+# Scenario 3: Price variance and missing goods receipt, GAMMA-003 consulting
+# (invoiced $421.25/hr vs PO $375/hr, no GR on record)
 INVOICE_3 = """
 Gamma Advisory Group
 Vendor ID: GAMMA-003
@@ -48,7 +49,7 @@ Line Items:
 Invoice Total: $31,593.75 USD
 """
 
-# Scenario 4: Missing goods receipt — DELTA-004 software licences (no GR on record)
+# Scenario 4: Clean match of $10,000 or more, DELTA-004 software licences
 INVOICE_4 = """
 Delta Software Ltd
 Vendor ID: DELTA-004
@@ -63,10 +64,10 @@ Invoice Total: $22,000.00 USD
 """
 
 SCENARIOS = [
-    ("Clean match — auto approve", INVOICE_1),
-    ("Quantity short — line manager review", INVOICE_2),
-    ("Price variance — finance controller", INVOICE_3),
-    ("Missing GR — finance controller", INVOICE_4),
+    ("Clean match: auto approve", INVOICE_1),
+    ("Quantity short: line manager review", INVOICE_2),
+    ("Price variance and missing GR: finance controller", INVOICE_3),
+    ("Clean match, $10,000 or more: line manager review", INVOICE_4),
 ]
 
 
