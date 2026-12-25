@@ -1,11 +1,13 @@
-"""Every example's main.py and demo.py runs to the end, set up the way the README says.
+"""Every main.py, demo.py and workbook linked from the README runs to the end, set up as the README says.
 
 The key sits only in a .env file and every API is faked, so this needs no key and no network.
+Install and other shell lines in a workbook are skipped.
 """
 import contextlib
 import io
 import multiprocessing
 import os
+import re
 import shutil
 import traceback
 from concurrent.futures import ProcessPoolExecutor
@@ -19,6 +21,8 @@ KEYS = ["OPENAI_API_KEY", "OPENROUTER_API_KEY", "NEWSAPI_KEY"]
 SCRIPTS = sorted(
     str(p.relative_to(ROOT)) for n in ("main.py", "demo.py") for p in ROOT.glob(f"examples/*/{n}")
 )
+LINKED = r"blob/main/(examples/[^)]+\.ipynb)"
+SCRIPTS += sorted(set(re.findall(LINKED, (ROOT / "README.md").read_text())))
 ARGUMENTS = {"examples/31-news-sentiment-monitor/main.py": ["OpenAI"]}  # as in its README
 # Loaded once and shared by every run, which keeps the whole test under a minute.
 SLOW_IMPORTS = ["gradio", "langchain_openai", "langgraph.prebuilt", "pydantic_ai.models.openai"]
@@ -46,6 +50,7 @@ def run_script(copy: Path, script: str) -> tuple[str, str, str]:
 def results(tmp_path_factory) -> dict:
     copy = tmp_path_factory.mktemp("repo")
     shutil.copytree(ROOT / "examples", copy / "examples", ignore=shutil.ignore_patterns(".env"))
+    (copy / "agent-use-cases").symlink_to(copy)  # where a workbook's "git clone" would land on Colab
     (copy / ".env").write_text("".join(f"{k}=fake-key\n" for k in KEYS))
     context = multiprocessing.get_context("forkserver")
     context.set_forkserver_preload(SLOW_IMPORTS)
