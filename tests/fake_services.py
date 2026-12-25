@@ -3,14 +3,20 @@
 Answers at the HTTP layer, so the real openai, langchain, langgraph and pydantic-ai code runs.
 Usage: python tests/fake_services.py examples/1-basic-react-agent/main.py [arguments]
 """
+import ast
+import asyncio
 import gzip
 import importlib
+import inspect
 import io
 import json
+import os
 import re
 import runpy
 import socket
+import subprocess
 import sys
+import types
 import urllib.request
 from pathlib import Path
 
@@ -237,6 +243,22 @@ def patch_sockets() -> None:
     socket.socket.connect = refuse
 
 
+def patch_subprocess() -> None:
+    """Never start a real process: skip the workbooks' pip installs and refuse anything else."""
+    class Popen(subprocess.Popen):
+        def __init__(self, command, *args, **kwargs):
+            raise RuntimeError(f"Process started in an offline test: {command}")
+
+    def run(command, *args, **kwargs):
+        if "pip" in command and "install" in command:
+            return subprocess.CompletedProcess(command, 0, "", "")
+        raise RuntimeError(f"Process started in an offline test: {command}")
+
+    subprocess.Popen, subprocess.run = Popen, run
+    subprocess.check_call = lambda command, **kwargs: run(command).returncode
+    os.system = run
+
+
 def patch_gradio() -> None:
     """launch() clicks every button once, with the first sample input, instead of serving."""
     import gradio as gr
@@ -269,14 +291,43 @@ def patch_gradio() -> None:
     Examples.__init__, gr.Blocks.launch = record, launch
 
 
+def patch_colab() -> None:
+    """Colab hands out keys through google.colab.userdata, so give workbooks the same module."""
+    colab = types.ModuleType("google.colab")
+    colab.userdata = types.SimpleNamespace(get=lambda name: "fake-key")
+    google = sys.modules.setdefault("google", types.ModuleType("google"))
+    google.colab = sys.modules["google.colab"] = colab
+
+
+async def run_workbook(path: str) -> None:
+    """Run the code cells in order in one namespace, inside a running event loop like Colab."""
+    module = sys.modules["__main__"] = types.ModuleType("__main__")
+    cells = json.loads(Path(path).read_text())["cells"]
+    for number, cell in enumerate(cells):
+        lines = "".join(cell["source"]).splitlines()
+        if cell["cell_type"] != "code" or any(line.startswith("%%") for line in lines):
+            continue
+        source = "\n".join(re.sub(r"^(\s*)[%!].*", r"\1pass", re.sub(r"%cd (\S+)", r"__import__('os').chdir('\1')", line)) for line in lines)
+        code = compile(source, f"{path} cell {number}", "exec", ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+        result = eval(code, module.__dict__)  # noqa: S307
+        if inspect.iscoroutine(result):
+            await result
+
+
 def main(script: str, *arguments: str) -> None:
     patch_httpx("httpx")
     patch_httpx("httpx2")
     patch_requests()
     patch_urllib()
     patch_sockets()
+    patch_subprocess()
     if Path(script).name == "demo.py":
         patch_gradio()
+    if script.endswith(".ipynb"):
+        patch_colab()
+        sys.path[0] = ""
+        asyncio.run(run_workbook(script))
+        return
     sys.argv = [script, *arguments]
     sys.path[0] = str(Path(script).resolve().parent)
     runpy.run_path(script, run_name="__main__")
