@@ -75,6 +75,6 @@ python examples/29-sec-esg-extractor/main.py
 29-sec-esg-extractor/
   src/schema.py      # ESGDisclosure, ESGReport with CSRD category mapping
   src/workflow.py    # SEC EDGAR fetch + section extraction + LLM analysis
-  main.py            # Microsoft and ExxonMobil as contrasting examples
+  main.py            # Microsoft and Chevron as contrasting examples
   README.md
 ```

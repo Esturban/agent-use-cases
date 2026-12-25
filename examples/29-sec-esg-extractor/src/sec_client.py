@@ -36,26 +36,18 @@ def latest_10k(cik: str) -> tuple[str, int]:
     raise ValueError(f"No 10-K found for CIK {cik}")
 
 
-def fetch_filing_text(cik: str, accession: str, max_chars: int = 40000) -> str:
+def fetch_filing_text(cik: str, accession: str, max_chars: int = 400000) -> str:
     """Download the primary 10-K document and return up to max_chars of text."""
     acc_dir = accession
-    acc_dashes = f"{accession[:10]}-{accession[10:12]}-{accession[12:]}"
     index_url = (
-        f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc_dir}/{acc_dashes}-index.json"
+        f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc_dir}/index.json"
     )
     try:
         index_data = json.loads(get(index_url))
-        primary = next(
-            (f for f in index_data.get("directory", {}).get("item", [])
-             if f.get("name", "").endswith(".htm") and "10k" in f.get("name", "").lower()),
-            None,
-        )
-        if primary is None:
-            primary = next(
-                (f for f in index_data.get("directory", {}).get("item", [])
-                 if f.get("name", "").endswith(".htm")),
-                None,
-            )
+        pages = [f for f in index_data.get("directory", {}).get("item", [])
+                 if f.get("name", "").endswith(".htm")]
+        # The 10-K itself is the largest page; the others are exhibits.
+        primary = max(pages, key=lambda f: int(f.get("size") or 0), default=None)
         if primary:
             doc_url = (
                 f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc_dir}/{primary['name']}"

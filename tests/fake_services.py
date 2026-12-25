@@ -134,7 +134,7 @@ def chat(body: dict) -> tuple[int, dict]:
     if problem:
         print(f"{REFUSED}: {problem}", file=sys.stderr)
         return 400, {"error": {"message": problem, "type": "invalid_request_error"}}
-    print(ANSWERED, file=sys.stderr)
+    print(ANSWERED, *(m.get("content") for m in body["messages"]), file=sys.stderr)
     calls = tool_calls(body)
     message = {"role": "assistant", "content": None if calls else "Sample answer."}
     if calls:
@@ -155,19 +155,34 @@ def chat(body: dict) -> tuple[int, dict]:
 # --- public data APIs -------------------------------------------------------------------------
 
 FILING = "<html><body>Risk factors: climate, governance and human capital.</body></html>"
+
+
+def governance(code: str, value: float) -> list:
+    return [{"page": 1, "pages": 1, "per_page": 1, "total": 1}, [{
+        "indicator": {"id": code}, "countryiso3code": "CHN", "date": "2025", "value": value}]]
+
+
+# The first key found in the URL answers, in the shape the real service used in December 2026.
 DATA = {
     "api.osv.dev": {"vulns": [{
         "id": "GHSA-fake", "summary": "Sample flaw", "aliases": ["CVE-2023-0001"],
         "affected": [{"database_specific": {"severity": "HIGH"},
                       "ranges": [{"events": [{"introduced": "0"}, {"fixed": "9.9.9"}]}]}]}]},
     "company_tickers.json": {str(i): {"cik_str": 320193 + i, "ticker": t, "title": t}
-                             for i, t in enumerate(["AAPL", "MSFT", "XOM", "TSLA", "GOOGL"])},
+                             for i, t in enumerate(["AAPL", "MSFT", "CVX", "TSLA", "GOOGL"])},
     "data.sec.gov/submissions": {"name": "Sample Corp", "filings": {"recent": {
         "form": ["10-K"], "accessionNumber": ["0000320193-24-000123"],
         "filingDate": ["2024-11-01"]}}},
-    "index.json": {"directory": {"item": [{"name": "sample-10k.htm"}]}},
-    "sample-10k.htm": FILING,
-    "api.worldbank.org": [{"page": 1}, [{"value": 0.5, "date": "2023"}]],
+    "/index.json": {"directory": {"item": [
+        {"name": "0000320193-24-000123-index-headers.html", "size": ""},
+        {"name": "exhibit-21.htm", "size": "900"}, {"name": "sample-20240930.htm", "size": "9000"}]}},
+    "-index.json": {},  # answers, but has no file list
+    "exhibit-21.htm": "<html><body>List of subsidiaries.</body></html>",
+    "sample-20240930.htm": FILING,
+    **{f"/GOV_WGI_{code}.EST": governance(f"GOV_WGI_{code}.EST", value) for code, value in
+       {"PV": 0.022475, "RL": -0.4292116, "CC": 0.0709491, "RQ": -0.1107931}.items()},
+    "api.worldbank.org": [{"message": [{"id": "175", "key": "Invalid format", "value":
+                           "The indicator was not found. It may have been deleted or archived."}]}],
     "newsapi.org": {"status": "ok", "articles": [{
         "title": "Sample headline", "description": "Sample text", "source": {"name": "Sample"},
         "url": "https://example.com", "publishedAt": "2025-01-31T00:00:00Z", "content": "Text"}]},
