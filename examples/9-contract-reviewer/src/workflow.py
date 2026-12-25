@@ -1,3 +1,4 @@
+from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 
 from .prompts import REVIEWER_SYSTEM
@@ -16,5 +17,7 @@ def run(contract_text: str) -> ContractReview:
         protections, and prioritised negotiation points.
     """
     llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0)
-    reviewer = REVIEWER_SYSTEM | llm.with_structured_output(ContractReview)
-    return reviewer.invoke(f"CONTRACT TO REVIEW:\n\n{contract_text}")
+    reviewer = llm.with_structured_output(ContractReview)
+    return reviewer.invoke(
+        [REVIEWER_SYSTEM, HumanMessage(content=f"CONTRACT TO REVIEW:\n\n{contract_text}")]
+    )

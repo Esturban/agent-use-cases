@@ -26,3 +26,21 @@ jobs:
 
       - name: Check imports parse
         run: python -m compileall examples/ -q
+
+  examples:
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install requirements
+        run: pip install -r requirements.txt pytest
+
+      - name: Run every example against fake APIs
+        run: python -m pytest -q tests

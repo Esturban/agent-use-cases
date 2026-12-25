@@ -12,7 +12,7 @@ _MODEL = "gpt-4.1-nano"
 
 
 def _route_one(response: NpsResponse) -> RoutedResponse:
-    result = _client.chat.completions.create(
+    result = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": ROUTER_SYSTEM},
@@ -27,11 +27,7 @@ def _route_one(response: NpsResponse) -> RoutedResponse:
                 ),
             },
         ],
-        response_format={"type": "json_schema", "json_schema": {
-            "name": "RoutedResponse",
-            "strict": True,
-            "schema": RoutedResponse.model_json_schema(),
-        }},
+        response_format=RoutedResponse,
     )
     return RoutedResponse.model_validate_json(result.choices[0].message.content)
 

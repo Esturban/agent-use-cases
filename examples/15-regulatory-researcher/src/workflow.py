@@ -14,7 +14,10 @@ def run(regulation_text: str) -> ComplianceSummary:
         ComplianceSummary with fully cited obligations, deadlines, and penalties
     """
     llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0)
-    researcher = RESEARCHER_SYSTEM | llm.with_structured_output(ComplianceSummary)
+    researcher = llm.with_structured_output(ComplianceSummary)
     return researcher.invoke(
-        HumanMessage(content="Regulation text to analyse:\n\n" + regulation_text)
+        [
+            RESEARCHER_SYSTEM,
+            HumanMessage(content="Regulation text to analyse:\n\n" + regulation_text),
+        ]
     )

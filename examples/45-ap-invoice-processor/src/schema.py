@@ -22,7 +22,7 @@ class ExtractedInvoice(BaseModel):
     invoice_date: str = Field(description="Invoice date in YYYY-MM-DD format")
     po_reference: str = Field(description="Purchase order reference e.g. PO-2025-001")
     total_amount: float = Field(description="Total invoice amount in currency", gt=0)
-    currency: str = Field(default="USD", description="ISO 4217 currency code e.g. USD")
+    currency: str = Field(description="ISO 4217 currency code e.g. USD")
     lines: List[InvoiceLine] = Field(description="Line items on the invoice")
 
 
@@ -69,8 +69,8 @@ class MatchResult(BaseModel):
         description=(
             "Approval routing: "
             "auto_approve=clean+total<10000, "
-            "line_manager=warn+total<25000, "
-            "finance_controller=warn+total>=25000 or block+total<50000, "
+            "line_manager=clean or warn, total<25000, "
+            "finance_controller=clean or warn, total>=25000, or block+total<50000, "
             "vp_finance=block+total>=50000"
         )
     )

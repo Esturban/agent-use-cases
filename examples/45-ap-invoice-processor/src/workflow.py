@@ -3,6 +3,7 @@
 import json
 from typing import Any
 
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
 from .prompts import EXTRACTOR_PROMPT, MATCHER_PROMPT
@@ -13,13 +14,15 @@ from .tools import lookup_gr, lookup_po
 def create_extractor():
     """Return a chain that extracts structured invoice data from free text."""
     llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0)
-    return EXTRACTOR_PROMPT | llm.with_structured_output(ExtractedInvoice)
+    prompt = ChatPromptTemplate.from_messages([EXTRACTOR_PROMPT, ("human", "{input}")])
+    return prompt | llm.with_structured_output(ExtractedInvoice)
 
 
 def create_matcher():
     """Return a chain that classifies discrepancies and determines approval tier."""
     llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0)
-    return MATCHER_PROMPT | llm.with_structured_output(MatchResult)
+    prompt = ChatPromptTemplate.from_messages([MATCHER_PROMPT, ("human", "{input}")])
+    return prompt | llm.with_structured_output(MatchResult)
 
 
 def run(invoice_text: str) -> dict[str, Any]:

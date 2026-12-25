@@ -1,4 +1,5 @@
 from langchain_core.messages import SystemMessage
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
 from .schema import RFPExtraction
@@ -25,7 +26,8 @@ Extract ALL requirements and criteria, not just a sample."""
 
 def create_parser():
     llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0)
-    return SYSTEM_PROMPT | llm.with_structured_output(RFPExtraction)
+    prompt = ChatPromptTemplate.from_messages([SYSTEM_PROMPT, ("human", "{input}")])
+    return prompt | llm.with_structured_output(RFPExtraction)
 
 
 def parse(rfp_text: str) -> RFPExtraction:

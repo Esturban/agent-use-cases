@@ -11,6 +11,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from openai import OpenAI
+from pydantic import BaseModel
 
 from .prompts import BLOG_SYSTEM, BRIEF_SYSTEM, CLASSIFY_SYSTEM, EMAIL_SYSTEM, SOCIAL_SYSTEM
 from .schema import (
@@ -28,23 +29,20 @@ _client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 _MODEL = "gpt-4.1-nano"
 
 
+class SocialPosts(BaseModel):
+    posts: list[SocialPost]
+
+
 def _classify(batch: SignalBatch) -> SignalClassification:
     """Gate agent: classify urgency for the entire signal batch."""
     user_content = json.dumps(batch.model_dump())
-    resp = _client.chat.completions.create(
+    resp = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": CLASSIFY_SYSTEM},
             {"role": "user", "content": user_content},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "SignalClassification",
-                "strict": True,
-                "schema": SignalClassification.model_json_schema(),
-            },
-        },
+        response_format=SignalClassification,
     )
     return SignalClassification.model_validate_json(resp.choices[0].message.content)
 
@@ -59,71 +57,39 @@ def _build_brief(brand_name: str, classification: SignalClassification) -> Count
             "reasoning": classification.reasoning,
         }
     )
-    resp = _client.chat.completions.create(
+    resp = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": BRIEF_SYSTEM},
             {"role": "user", "content": user_content},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "CounterBrief",
-                "strict": True,
-                "schema": CounterBrief.model_json_schema(),
-            },
-        },
+        response_format=CounterBrief,
     )
     return CounterBrief.model_validate_json(resp.choices[0].message.content)
 
 
 def _write_email(brief: CounterBrief) -> EmailCopy:
     """Generate email copy from the counter-campaign brief."""
-    resp = _client.chat.completions.create(
+    resp = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": EMAIL_SYSTEM},
             {"role": "user", "content": json.dumps(brief.model_dump())},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "EmailCopy",
-                "strict": True,
-                "schema": EmailCopy.model_json_schema(),
-            },
-        },
+        response_format=EmailCopy,
     )
     return EmailCopy.model_validate_json(resp.choices[0].message.content)
 
 
 def _write_social(brief: CounterBrief) -> list[SocialPost]:
     """Generate platform-native social posts from the counter-campaign brief."""
-    social_schema = {
-        "type": "object",
-        "properties": {
-            "posts": {
-                "type": "array",
-                "items": SocialPost.model_json_schema(),
-            }
-        },
-        "required": ["posts"],
-        "additionalProperties": False,
-    }
-    resp = _client.chat.completions.create(
+    resp = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": SOCIAL_SYSTEM},
             {"role": "user", "content": json.dumps(brief.model_dump())},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "SocialPosts",
-                "strict": True,
-                "schema": social_schema,
-            },
-        },
+        response_format=SocialPosts,
     )
     data = json.loads(resp.choices[0].message.content)
     return [SocialPost.model_validate(p) for p in data["posts"]]
@@ -131,20 +97,13 @@ def _write_social(brief: CounterBrief) -> list[SocialPost]:
 
 def _write_blog(brief: CounterBrief) -> BlogOutline:
     """Generate a blog outline from the counter-campaign brief."""
-    resp = _client.chat.completions.create(
+    resp = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": BLOG_SYSTEM},
             {"role": "user", "content": json.dumps(brief.model_dump())},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "BlogOutline",
-                "strict": True,
-                "schema": BlogOutline.model_json_schema(),
-            },
-        },
+        response_format=BlogOutline,
     )
     return BlogOutline.model_validate_json(resp.choices[0].message.content)
 

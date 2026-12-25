@@ -14,7 +14,7 @@ load_dotenv()
 MODELS = [
     "openai/gpt-5.4-nano",
     "openai/gpt-4.1-nano",
-    "anthropic/claude-haiku-4-5",
+    "anthropic/claude-haiku-4.5",
 ]
 
 CSS = """

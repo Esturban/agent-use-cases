@@ -14,7 +14,7 @@ Each email is passed to a language model, which reads it and returns four struct
 
 ## How it works
 
-The script sends each raw email body to OpenRouter's API using the standard OpenAI SDK, with a Pydantic model as the expected response shape. OpenRouter accepts any model string — swapping `openai/gpt-4o-mini` for `anthropic/claude-3-haiku` or `mistralai/mistral-7b-instruct` is a one-word change and nothing else in the code changes. The model reads the email and returns urgency, category, summary, and recommended action as typed fields. If the model cannot fit its answer into those fields, the call fails loudly rather than returning something unusable.
+The script sends each raw email body to OpenRouter's API using the standard OpenAI SDK, with a Pydantic model as the expected response shape. OpenRouter accepts any model string — swapping `openai/gpt-4o-mini` for `anthropic/claude-haiku-4.5` or `mistralai/mistral-small-3.2-24b-instruct` is a one-word change and nothing else in the code changes. The model reads the email and returns urgency, category, summary, and recommended action as typed fields. If the model cannot fit its answer into those fields, the call fails loudly rather than returning something unusable.
 
 ---
 

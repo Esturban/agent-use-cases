@@ -1,7 +1,11 @@
 import json
 
-from src.schema import NpsResponse
-from src.workflow import run
+from dotenv import load_dotenv
+
+load_dotenv()
+
+from src.schema import NpsResponse  # noqa: E402
+from src.workflow import run  # noqa: E402
 
 
 def main() -> None:

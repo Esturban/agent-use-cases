@@ -16,3 +16,5 @@ GEMINI.md
 .codex/
 .wolf/
 .specify/
+.pad.toml
+tests/private_terms.txt
