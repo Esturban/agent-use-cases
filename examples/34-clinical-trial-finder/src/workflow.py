@@ -25,16 +25,12 @@ def run(criteria: PatientCriteria) -> TrialSearchResult:
         "trials": trials,
     }
 
-    response = _client.chat.completions.create(
+    response = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": ELIGIBILITY_SYSTEM},
             {"role": "user", "content": json.dumps(payload)},
         ],
-        response_format={"type": "json_schema", "json_schema": {
-            "name": "TrialSearchResult",
-            "strict": True,
-            "schema": TrialSearchResult.model_json_schema(),
-        }},
+        response_format=TrialSearchResult,
     )
     return TrialSearchResult.model_validate_json(response.choices[0].message.content)

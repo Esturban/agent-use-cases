@@ -121,8 +121,10 @@ def run(
         temperature=0,
         api_key=os.environ["OPENAI_API_KEY"],
     )
-    auditor = AUDITOR_PROMPT | llm.with_structured_output(AuditResult)
-    result: AuditResult = auditor.invoke({"messages": [{"role": "user", "content": user_message}]})
+    auditor = llm.with_structured_output(AuditResult)
+    result: AuditResult = auditor.invoke(
+        [AUDITOR_PROMPT, {"role": "user", "content": user_message}]
+    )
 
     approval_tier = _determine_approval_tier(result.violations, total_claimed, lines)
     line_ids_with_violations = {v.line_id for v in result.violations}

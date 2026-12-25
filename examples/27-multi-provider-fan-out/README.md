@@ -37,7 +37,7 @@ Models queried (3):
   Risks: Slower total addressable market growth | Competitor moves into EMEA unchallenged | Over-reliance on a single geography
   Opportunities: Faster sales cycles | Existing customer expansion revenue | Stronger brand recognition to anchor future EMEA entry
 
-  [mistralai/mistral-small] confidence=medium
+  [mistralai/mistral-small-3.2-24b-instruct] confidence=medium
   Recommendation: A phased EMEA entry targeting the UK and DACH region offers strong upside with manageable complexity if the US base is already profitable.
   Risks: GDPR compliance overhead | Longer enterprise sales cycles in Europe | Currency exposure
   Opportunities: Less saturated competitive landscape | Strong demand for US-built SaaS tools | EU tech investment tailwinds

@@ -1,5 +1,6 @@
 """JV posting workflow."""
 
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
 from .calculator import check_balance
@@ -10,7 +11,8 @@ from .schema import PostingRequest, PostingResult
 def create_posting_agent():
     """Return a runnable chain that produces a structured PostingResult."""
     llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0)
-    return POSTING_PROMPT | llm.with_structured_output(PostingResult)
+    prompt = ChatPromptTemplate.from_messages([POSTING_PROMPT, ("human", "{input}")])
+    return prompt | llm.with_structured_output(PostingResult)
 
 
 def run(request: PostingRequest) -> PostingResult:

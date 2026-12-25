@@ -6,7 +6,7 @@ load_dotenv()
 
 COMPANIES = [
     ("MSFT", "Microsoft Corporation"),
-    ("XOM", "Exxon Mobil Corporation"),
+    ("CVX", "Chevron Corporation"),
 ]
 
 
