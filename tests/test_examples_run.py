@@ -1,0 +1,62 @@
+"""Every example's main.py and demo.py runs to the end, set up the way the README says.
+
+The key sits only in a .env file and every API is faked, so this needs no key and no network.
+"""
+import contextlib
+import io
+import multiprocessing
+import os
+import shutil
+import traceback
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import fake_services
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+KEYS = ["OPENAI_API_KEY", "OPENROUTER_API_KEY", "NEWSAPI_KEY"]
+SCRIPTS = sorted(
+    str(p.relative_to(ROOT)) for n in ("main.py", "demo.py") for p in ROOT.glob(f"examples/*/{n}")
+)
+ARGUMENTS = {"examples/31-news-sentiment-monitor/main.py": ["OpenAI"]}  # as in its README
+# Loaded once and shared by every run, which keeps the whole test under a minute.
+SLOW_IMPORTS = ["gradio", "langchain_openai", "langgraph.prebuilt", "pydantic_ai.models.openai"]
+PARALLEL = 4
+TIMEOUT_SECONDS = 120
+
+
+def run_script(copy: Path, script: str) -> tuple[str, str, str]:
+    """Run one script in this fresh process. Returns (traceback or '', stdout, stderr)."""
+    for key in KEYS:
+        os.environ.pop(key, None)
+    os.environ["GRADIO_ANALYTICS_ENABLED"] = "False"
+    os.environ["NO_PROXY"] = "*"  # macOS crashes if a forked process looks up system proxies
+    os.chdir(copy)
+    out, err, crash = io.StringIO(), io.StringIO(), ""
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            fake_services.main(script, *ARGUMENTS.get(script, []))
+        except BaseException:  # SystemExit from an example is a failure too
+            crash = traceback.format_exc()
+    return crash, out.getvalue(), err.getvalue()
+
+
+@pytest.fixture(scope="session")
+def results(tmp_path_factory) -> dict:
+    copy = tmp_path_factory.mktemp("repo")
+    shutil.copytree(ROOT / "examples", copy / "examples", ignore=shutil.ignore_patterns(".env"))
+    (copy / ".env").write_text("".join(f"{k}=fake-key\n" for k in KEYS))
+    context = multiprocessing.get_context("forkserver")
+    context.set_forkserver_preload(SLOW_IMPORTS)
+    with ProcessPoolExecutor(PARALLEL, mp_context=context, max_tasks_per_child=1) as pool:
+        futures = {s: pool.submit(run_script, copy, s) for s in SCRIPTS}
+        return {s: f.result(timeout=TIMEOUT_SECONDS) for s, f in futures.items()}
+
+
+@pytest.mark.parametrize("script", SCRIPTS)
+def test_example_runs(results, script):
+    crash, out, err = results[script]
+    assert not crash, crash[-3000:]
+    assert fake_services.REFUSED not in err, err[-3000:]
+    assert fake_services.ANSWERED in err, f"No model call was made\n{out[-3000:]}"
