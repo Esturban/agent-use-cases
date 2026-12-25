@@ -3,9 +3,12 @@
 import os
 
 import gradio as gr
+from dotenv import load_dotenv
 from openai import OpenAI
 
 from src.schema import ClientIntelBrief
+
+load_dotenv()
 
 # Mock intelligence stores (same data as tools.py)
 _NEWS = {

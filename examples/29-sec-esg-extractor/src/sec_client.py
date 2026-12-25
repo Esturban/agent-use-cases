@@ -3,7 +3,7 @@ import re
 import urllib.request
 
 _EDGAR_SUBMISSIONS = "https://data.sec.gov/submissions/CIK{cik}.json"
-_HEADERS = {"User-Agent": "agent-use-cases research@example.com", "Accept-Encoding": "gzip, deflate"}
+_HEADERS = {"User-Agent": "agent-use-cases research@example.com"}
 
 
 def get(url: str, headers: dict | None = None) -> bytes:

@@ -18,7 +18,7 @@ def classify(email_text: str, model: str = "openai/gpt-4.1-nano") -> EmailTriage
     Classify an email using OpenRouter structured output.
 
     The model string is the only thing that changes between providers —
-    swap it (e.g. "anthropic/claude-3-haiku", "mistralai/mistral-7b-instruct")
+    swap it (e.g. "anthropic/claude-haiku-4.5", "mistralai/mistral-small-3.2-24b-instruct")
     and the rest of the code is identical.
 
     Args:

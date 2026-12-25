@@ -11,17 +11,13 @@ _MODEL = "gpt-4.1-nano"
 
 
 def run_sub_agent(system: str, new_hire: NewHire) -> SubAgentStatus:
-    response = _client.chat.completions.create(
+    response = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": system},
             {"role": "user", "content": json.dumps(new_hire.model_dump())},
         ],
-        response_format={"type": "json_schema", "json_schema": {
-            "name": "SubAgentStatus",
-            "strict": True,
-            "schema": SubAgentStatus.model_json_schema(),
-        }},
+        response_format=SubAgentStatus,
     )
     return SubAgentStatus.model_validate_json(response.choices[0].message.content)
 
@@ -38,17 +34,13 @@ def synthesise(
         "hr": hr.model_dump(),
         "facilities": facilities.model_dump(),
     }
-    response = _client.chat.completions.create(
+    response = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": SYNTHESIS_SYSTEM},
             {"role": "user", "content": json.dumps(payload)},
         ],
-        response_format={"type": "json_schema", "json_schema": {
-            "name": "OnboardingPlan",
-            "strict": True,
-            "schema": OnboardingPlan.model_json_schema(),
-        }},
+        response_format=OnboardingPlan,
     )
     return OnboardingPlan.model_validate_json(response.choices[0].message.content)
 

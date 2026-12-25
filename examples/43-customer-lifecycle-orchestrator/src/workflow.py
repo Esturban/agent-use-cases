@@ -37,37 +37,29 @@ from .schema import (
 _client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 _MODEL = "gpt-4.1-nano"
 
-# Map each stage to its specialist (system prompt, schema name, Pydantic model)
-_STAGE_AGENTS: dict[str, tuple[str, str, Any]] = {
-    "lead": (QUALIFY_SYSTEM, "QualificationResult", QualificationResult),
-    "onboarding": (ONBOARD_SYSTEM, "OnboardingStatus", OnboardingStatus),
-    "healthy": (HEALTH_SYSTEM, "HealthAssessment", HealthAssessment),
-    "at_risk": (CHURN_SYSTEM, "ChurnResponse", ChurnResponse),
-    "renewal": (RENEWAL_SYSTEM, "RenewalPackage", RenewalPackage),
+# Map each stage to its specialist (system prompt, Pydantic model)
+_STAGE_AGENTS: dict[str, tuple[str, Any]] = {
+    "lead": (QUALIFY_SYSTEM, QualificationResult),
+    "onboarding": (ONBOARD_SYSTEM, OnboardingStatus),
+    "healthy": (HEALTH_SYSTEM, HealthAssessment),
+    "at_risk": (CHURN_SYSTEM, ChurnResponse),
+    "renewal": (RENEWAL_SYSTEM, RenewalPackage),
 }
 
 
 def _run_stage_agent(
     record: CustomerRecord,
     system: str,
-    schema_name: str,
     schema: Any,
 ) -> dict:
     """Call the specialist agent for the current stage and return its output as a dict."""
-    resp = _client.chat.completions.create(
+    resp = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": system},
             {"role": "user", "content": record.model_dump_json()},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": schema_name,
-                "strict": True,
-                "schema": schema.model_json_schema(),
-            },
-        },
+        response_format=schema,
     )
     validated = schema.model_validate_json(resp.choices[0].message.content)
     return validated.model_dump()
@@ -156,8 +148,8 @@ def run(record: CustomerRecord, signal: CustomerSignal) -> OrchestratorResult:
     record = record.model_copy(update={"signals": updated_signals})
 
     # 2. Dispatch to the correct specialist agent
-    system, schema_name, schema = _STAGE_AGENTS[record.stage]
-    stage_output_dict = _run_stage_agent(record, system, schema_name, schema)
+    system, schema = _STAGE_AGENTS[record.stage]
+    stage_output_dict = _run_stage_agent(record, system, schema)
 
     # 3. Check transition
     should_transition, next_stage = _check_transition(record, stage_output_dict)

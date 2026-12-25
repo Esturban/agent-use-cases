@@ -10,10 +10,10 @@ import json
 
 from dotenv import load_dotenv
 
-from src.schema import CustomerRecord, CustomerSignal
-from src.workflow import run
-
 load_dotenv()
+
+from src.schema import CustomerRecord, CustomerSignal  # noqa: E402
+from src.workflow import run  # noqa: E402
 
 
 def _print_result(label: str, result) -> None:

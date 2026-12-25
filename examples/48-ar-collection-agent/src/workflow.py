@@ -155,8 +155,7 @@ def run(
                 f"Total exposure: {customer.currency} {customer.total_exposure:,.2f}\n"
                 f"Credit limit: {customer.currency} {customer.credit_limit:,.2f}\n"
             )
-            chain = system_msg | llm
-            response = chain.invoke({"messages": [{"role": "user", "content": user_content}]})
+            response = llm.invoke([system_msg, {"role": "user", "content": user_content}])
             letter = response.content if hasattr(response, "content") else str(response)
 
         actions.append(
