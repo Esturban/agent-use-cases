@@ -24,6 +24,13 @@ SCRIPTS = sorted(
 LINKED = r"blob/main/(examples/[^)]+\.ipynb)"
 SCRIPTS += sorted(set(re.findall(LINKED, (ROOT / "README.md").read_text())))
 ARGUMENTS = {"examples/31-news-sentiment-monitor/main.py": ["OpenAI"]}  # as in its README
+# These examples carry on without their public data, so check that it reached the model.
+FETCHED = {
+    "examples/29-sec-esg-extractor/": ["Filing year: 2024", "climate, governance and human capital."],
+    "examples/30-supplier-risk-scorer/": [
+        '"political_stability": 0.022', '"rule_of_law": -0.429', '"control_of_corruption": 0.071',
+        '"regulatory_quality": -0.111', '"data_year": 2025'],
+}
 # Loaded once and shared by every run, which keeps the whole test under a minute.
 SLOW_IMPORTS = ["gradio", "langchain_openai", "langgraph.prebuilt", "pydantic_ai.models.openai"]
 PARALLEL = 4
@@ -65,3 +72,5 @@ def test_example_runs(results, script):
     assert not crash, crash[-3000:]
     assert fake_services.REFUSED not in err, err[-3000:]
     assert fake_services.ANSWERED in err, f"No model call was made\n{out[-3000:]}"
+    for value in next((v for folder, v in FETCHED.items() if script.startswith(folder)), []):
+        assert value in err, f"The model never got {value}"
