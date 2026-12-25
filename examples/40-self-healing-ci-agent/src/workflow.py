@@ -44,20 +44,13 @@ def _write_postmortem(
         },
         indent=2,
     )
-    resp = client.chat.completions.create(
+    resp = client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": POSTMORTEM_SYSTEM},
             {"role": "user", "content": user_content},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "RepairPostmortem",
-                "strict": True,
-                "schema": RepairPostmortem.model_json_schema(),
-            },
-        },
+        response_format=RepairPostmortem,
     )
     return RepairPostmortem.model_validate_json(resp.choices[0].message.content)
 

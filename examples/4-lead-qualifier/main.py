@@ -1,5 +1,4 @@
 from dotenv import load_dotenv
-from langchain_core.messages import HumanMessage
 
 from src.workflow import create_workflow
 
@@ -21,7 +20,7 @@ before Q3. Budget for the right solution is $2k–4k/month.
 
 def main():
     qualifier = create_workflow()
-    result = qualifier.invoke(HumanMessage(SAMPLE_LEAD))
+    result = qualifier.invoke(SAMPLE_LEAD)
 
     print(f"Company:  {result.company}")
     print(f"Score:    {result.score}/10  →  {result.tier.upper()}")

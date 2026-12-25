@@ -7,8 +7,10 @@ from .schema import Proposal, ProposalOutline
 
 def outline_rfp(llm: ChatOpenAI, rfp_text: str) -> ProposalOutline:
     """Decompose an RFP into a structured outline with win themes and requirements."""
-    supervisor = SUPERVISOR_SYSTEM | llm.with_structured_output(ProposalOutline)
-    return supervisor.invoke(HumanMessage(content="RFP to decompose:\n\n" + rfp_text))
+    supervisor = llm.with_structured_output(ProposalOutline)
+    return supervisor.invoke(
+        [SUPERVISOR_SYSTEM, HumanMessage(content="RFP to decompose:\n\n" + rfp_text)]
+    )
 
 
 def draft_proposal(llm: ChatOpenAI, rfp_text: str, outline: ProposalOutline) -> Proposal:
@@ -24,5 +26,5 @@ def draft_proposal(llm: ChatOpenAI, rfp_text: str, outline: ProposalOutline) -> 
             if r.mandatory
         )
     )
-    writer = WRITER_SYSTEM | llm.with_structured_output(Proposal)
-    return writer.invoke(context)
+    writer = llm.with_structured_output(Proposal)
+    return writer.invoke([WRITER_SYSTEM, HumanMessage(content=context)])

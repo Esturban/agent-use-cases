@@ -37,7 +37,7 @@ def run(brand: str, days_back: int = 7) -> SentimentDigest:
     ]
 
     client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
-    response = client.chat.completions.create(
+    response = client.beta.chat.completions.parse(
         model="gpt-4.1-nano",
         messages=[
             {"role": "system", "content": ANALYSIS_SYSTEM},
@@ -49,11 +49,7 @@ def run(brand: str, days_back: int = 7) -> SentimentDigest:
                 ),
             },
         ],
-        response_format={"type": "json_schema", "json_schema": {
-            "name": "SentimentDigest",
-            "strict": True,
-            "schema": SentimentDigest.model_json_schema(),
-        }},
+        response_format=SentimentDigest,
     )
 
     raw = response.choices[0].message.content

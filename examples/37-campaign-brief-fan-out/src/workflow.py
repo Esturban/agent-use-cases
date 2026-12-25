@@ -3,6 +3,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from openai import OpenAI
+from pydantic import BaseModel
 
 from .prompts import BLOG_SYSTEM, EMAIL_SYSTEM, SOCIAL_SYSTEM
 from .schema import BlogOutline, CampaignBrief, ContentPack, EmailCopy, SocialPost
@@ -11,75 +12,47 @@ _client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 _MODEL = "gpt-4.1-nano"
 
 
+class SocialPosts(BaseModel):
+    posts: list[SocialPost]
+
+
 def _brief_user_message(brief: CampaignBrief) -> str:
     return json.dumps(brief.model_dump())
 
 
 def _write_email(brief: CampaignBrief) -> EmailCopy:
-    resp = _client.chat.completions.create(
+    resp = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": EMAIL_SYSTEM},
             {"role": "user", "content": _brief_user_message(brief)},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "EmailCopy",
-                "strict": True,
-                "schema": EmailCopy.model_json_schema(),
-            },
-        },
+        response_format=EmailCopy,
     )
     return EmailCopy.model_validate_json(resp.choices[0].message.content)
 
 
 def _write_social(brief: CampaignBrief) -> list[SocialPost]:
-    social_schema = {
-        "type": "object",
-        "properties": {
-            "posts": {
-                "type": "array",
-                "items": SocialPost.model_json_schema(),
-            }
-        },
-        "required": ["posts"],
-        "additionalProperties": False,
-    }
-    resp = _client.chat.completions.create(
+    resp = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": SOCIAL_SYSTEM},
             {"role": "user", "content": _brief_user_message(brief)},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "SocialPosts",
-                "strict": True,
-                "schema": social_schema,
-            },
-        },
+        response_format=SocialPosts,
     )
     data = json.loads(resp.choices[0].message.content)
     return [SocialPost.model_validate(p) for p in data["posts"]]
 
 
 def _write_blog(brief: CampaignBrief) -> BlogOutline:
-    resp = _client.chat.completions.create(
+    resp = _client.beta.chat.completions.parse(
         model=_MODEL,
         messages=[
             {"role": "system", "content": BLOG_SYSTEM},
             {"role": "user", "content": _brief_user_message(brief)},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "BlogOutline",
-                "strict": True,
-                "schema": BlogOutline.model_json_schema(),
-            },
-        },
+        response_format=BlogOutline,
     )
     return BlogOutline.model_validate_json(resp.choices[0].message.content)
 

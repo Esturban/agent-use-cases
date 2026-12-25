@@ -3,9 +3,12 @@
 import os
 
 import gradio as gr
+from dotenv import load_dotenv
 from openai import OpenAI
 
 from src.schema import EmailTriage
+
+load_dotenv()
 
 SAMPLES = [
     """\

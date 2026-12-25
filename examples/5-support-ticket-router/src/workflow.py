@@ -1,3 +1,4 @@
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
 from .prompts import CLASSIFIER_PROMPT, DRAFT_CONTEXT, DRAFT_PROMPTS
@@ -6,13 +7,15 @@ from .schema import DraftReply, TicketClassification
 
 def create_classifier():
     llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0)
-    return CLASSIFIER_PROMPT | llm.with_structured_output(TicketClassification)
+    prompt = ChatPromptTemplate.from_messages([CLASSIFIER_PROMPT, ("human", "{input}")])
+    return prompt | llm.with_structured_output(TicketClassification)
 
 
 def create_drafter(team: str):
     llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0.3)
     system = DRAFT_PROMPTS.get(team, DRAFT_PROMPTS["general_support"])
-    return system | llm.with_structured_output(DraftReply)
+    prompt = ChatPromptTemplate.from_messages([system, ("human", "{input}")])
+    return prompt | llm.with_structured_output(DraftReply)
 
 
 def run(ticket: dict) -> dict:

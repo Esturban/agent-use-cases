@@ -1,6 +1,10 @@
 import json
 
-from src.workflow import run
+from dotenv import load_dotenv
+
+load_dotenv()
+
+from src.workflow import run  # noqa: E402
 
 TOPIC = "Proposed acquisition of NovaTech Inc. by MegaCorp Ltd."
 

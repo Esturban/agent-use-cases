@@ -1,4 +1,3 @@
-from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 
 from .agents import create_researcher, create_supervisor, create_writer
@@ -19,7 +18,7 @@ def run(topic: str) -> dict:
     llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0)
 
     # Stage 1: Supervisor refines the question
-    refined = create_supervisor(llm).invoke(HumanMessage(content=f"Topic: {topic}"))
+    refined = create_supervisor(llm).invoke(f"Topic: {topic}")
     refined_question = refined.content.strip()
 
     # Stage 2: Researcher gathers findings

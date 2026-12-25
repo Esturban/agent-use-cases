@@ -5,9 +5,12 @@ import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import gradio as gr
+from dotenv import load_dotenv
 from openai import OpenAI
 
 from src.schema import NewHire, OnboardingPlan, SubAgentStatus
+
+load_dotenv()
 
 IT_SYSTEM = (
     "You are an IT provisioning specialist. Given a new hire's details, produce a SubAgentStatus "
@@ -42,20 +45,13 @@ MODELS = [
 
 
 def _run_sub_agent(client: OpenAI, model: str, system: str, new_hire: NewHire) -> SubAgentStatus:
-    response = client.chat.completions.create(
+    response = client.beta.chat.completions.parse(
         model=model,
         messages=[
             {"role": "system", "content": system},
             {"role": "user", "content": json.dumps(new_hire.model_dump())},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "SubAgentStatus",
-                "strict": True,
-                "schema": SubAgentStatus.model_json_schema(),
-            },
-        },
+        response_format=SubAgentStatus,
     )
     return SubAgentStatus.model_validate_json(response.choices[0].message.content)
 
@@ -74,20 +70,13 @@ def _synthesise(
         "hr": hr.model_dump(),
         "facilities": facilities.model_dump(),
     }
-    response = client.chat.completions.create(
+    response = client.beta.chat.completions.parse(
         model=model,
         messages=[
             {"role": "system", "content": SYNTHESIS_SYSTEM},
             {"role": "user", "content": json.dumps(payload)},
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "OnboardingPlan",
-                "strict": True,
-                "schema": OnboardingPlan.model_json_schema(),
-            },
-        },
+        response_format=OnboardingPlan,
     )
     return OnboardingPlan.model_validate_json(response.choices[0].message.content)
 
