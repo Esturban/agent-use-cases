@@ -33,6 +33,8 @@ Approval routing is fully deterministic from the LLM output:
 | Block + total < $50,000 | `finance_controller` |
 | Block + total ≥ $50,000 | `vp_finance` |
 
+A clean invoice goes to the line manager from $10,000 and to the finance controller from $25,000.
+
 ## How to Run
 
 ```bash
