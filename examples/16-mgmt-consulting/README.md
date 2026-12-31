@@ -4,17 +4,22 @@
 
 A consultant agent that reads an operational profile, diagnoses inefficiencies, and delivers a prioritized cost optimization report — quick wins first, backed by effort and impact estimates. Built for operations leads, CFOs, or anyone who needs a structured view of where money is being lost.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A sample company profile is read by the model, which sorts fixes by effort and payoff, and the script prints the report." src="workflow.svg">
+</picture>
+
 ---
 
 ## What it does
 
-You provide a plain-text description of a company's operations — headcount, systems, workflows, known pain points. The agent reads it and returns a full cost optimization report sorted into four quadrants: quick wins, major projects, fill-ins, and thankless tasks. Each recommendation includes a rationale, concrete implementation steps, and an estimated annual saving in local currency. The output is designed to be handed directly to an executive or ops team.
+You provide a plain-text description of a company's operations — headcount, systems, workflows, known pain points. The agent reads it and returns a full cost optimization report sorted into four quadrants: quick wins, major projects, fill-ins, and thankless tasks. Each recommendation includes a rationale, concrete implementation steps, and, where the data supports it, an estimated annual saving. The output is designed to be handed directly to an executive or ops team.
 
 ---
 
 ## How it works
 
-The agent is forced to classify every recommendation along two axes — effort (low/medium/high) and impact (low/medium/high) — and assign it to exactly one of four quadrants. The schema defines separate lists for each quadrant, so the model cannot hedge by burying a high-value finding in a generic list. The system prompt encodes the quadrant assignment rules explicitly, and every saving estimate must be expressed as a specific currency figure rather than a vague range.
+The agent is forced to classify every recommendation along two axes — effort (low/medium/high) and impact (low/medium/high) — and assign it to exactly one of four quadrants. The schema defines separate lists for each quadrant, so the model cannot hedge by burying a high-value finding in a generic list. The system prompt encodes the quadrant assignment rules explicitly, and saving estimates are asked for as currency figures where the data supports one.
 
 ---
 
@@ -91,7 +96,9 @@ python examples/16-mgmt-consulting/main.py
 ```
 16-mgmt-consulting/
   src/schema.py      # Recommendation and CostOptimizationReport Pydantic models with quadrant typing
-  src/workflow.py    # Consultant system prompt and structured output call
+  src/workflow.py    # Structured output call
+  src/prompts.py     # Consultant system prompt
+  demo.py            # Web page version of the example
   main.py            # Meridian Logistics sample profile and formatted report printer
   README.md
 ```
