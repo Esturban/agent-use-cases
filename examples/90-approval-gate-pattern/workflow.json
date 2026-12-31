@@ -148,8 +148,6 @@
       "to": "end"
     }
   ],
-  "on_failure": "The run stops with an error on screen and later events are not processed. Nobody else is told.",
-  "takes": "not measured",
   "touches": [
     "OpenAI API",
     "Sample events and decisions held in main.py",
@@ -162,38 +160,5 @@
     "91-security-operations-supervisor copies this gate",
     "97-ledger-integrity-supervisor copies this gate"
   ],
-  "did": "This is an example that someone starts by hand, and no run record is kept.",
-  "covers": [],
-  "gaps": [
-    {
-      "text": "The person's decisions are scripted sample data. Nobody is asked.",
-      "source": "examples/90-approval-gate-pattern/main.py:26"
-    },
-    {
-      "text": "The record says executed, but no outside system is called.",
-      "source": "examples/90-approval-gate-pattern/src/workflow.py:85"
-    },
-    {
-      "text": "A paused run is held in memory only and is lost when the program ends.",
-      "source": "examples/90-approval-gate-pattern/src/workflow.py:104"
-    },
-    {
-      "text": "The decision record is printed, not stored.",
-      "source": "examples/90-approval-gate-pattern/main.py:86"
-    },
-    {
-      "text": "An edit with no new details keeps the original ones.",
-      "source": "examples/90-approval-gate-pattern/src/workflow.py:80"
-    },
-    {
-      "text": "The risk level does not change the path. Every action is gated.",
-      "source": "examples/90-approval-gate-pattern/src/schema.py:22"
-    }
-  ],
-  "sense": {
-    "verdict": "fix",
-    "why": "Judged from the code only, as no run record is kept: it reports an action as executed when nothing outside the program was done.",
-    "change": "Report it as approved until a real system carries it out."
-  },
   "read": "code"
 }
