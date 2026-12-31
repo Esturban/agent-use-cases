@@ -2,7 +2,14 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Esturban/agent-use-cases/blob/main/examples/9-contract-reviewer/contract_reviewer_workbook.ipynb)
 
-A freelancer, founder, or legal ops team paste in a commercial contract and get back a prioritised risk register, a list of missing standard protections, and a ranked negotiation checklist — all grounded in the actual clause numbers.
+A freelancer, founder, or legal ops team paste in a commercial contract and get back a prioritised risk register, a list of missing standard protections, and a ranked negotiation checklist — with each risk finding tied to a clause number.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Each sample contract is reviewed by the model, and the script prints the risks, missing protections and points to negotiate." src="workflow.svg">
+</picture>
+
+[38 Deal Room Analyst](../38-deal-room-analyst) lists this example as a prerequisite. [39 Regulatory Change Tracker](../39-regulatory-change-tracker) builds on patterns from this example.
 
 ---
 
@@ -14,7 +21,7 @@ You feed the agent any contract text — a services agreement, an NDA, a vendor 
 
 ## How it works
 
-Every risk finding is required to cite the exact clause it came from — the agent will not return a finding without a `clause_reference`. This forces it to stay grounded in the document rather than generating generic legal commentary. The overall review also captures the contract type, counterparty, governing law, an overall risk rating, and a two-sentence executive summary suitable for a non-lawyer. Two sample contracts ship with the example — a lopsided Professional Services Agreement and a straightforward NDA — so you can see the difference in output immediately.
+Every risk finding is required to cite the exact clause it came from — the agent will not return a finding without a `clause_reference`. This forces it to stay grounded in the document rather than generating generic legal commentary. The overall review also captures the contract type, counterparty, governing law, an overall risk rating, and a two-to-three-sentence executive summary suitable for a non-lawyer. Two sample contracts ship with the example — a lopsided Professional Services Agreement and a straightforward NDA — so you can see the difference in output immediately.
 
 ---
 
@@ -90,6 +97,8 @@ python examples/9-contract-reviewer/main.py
 9-contract-reviewer/
   src/schema.py      # Pydantic models: RiskFinding, MissingProtection, NegotiationPoint, ContractReview
   src/workflow.py    # Calls the model with a citation-enforcing system prompt and returns a ContractReview
+  src/prompts.py     # The reviewer instructions
+  demo.py            # Web page version of the example
   main.py            # Runs two sample contracts (Services Agreement, NDA) and prints formatted output
   README.md
 ```
