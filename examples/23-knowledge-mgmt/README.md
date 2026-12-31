@@ -1,6 +1,11 @@
 # 23 — Knowledge Management
 
-Ask it a question about past work. It searches a corpus of engagement documents, pulls the most relevant precedents, and drafts a grounded brief that cites them explicitly — no hallucinated references.
+Ask it a question about past work. It searches a corpus of engagement documents, pulls the most relevant precedents, and drafts a grounded brief that is asked to cite them explicitly.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The model picks past documents that match a question, a second call writes a brief and lists gaps, and the script prints both." src="workflow.svg">
+</picture>
 
 ---
 
@@ -19,7 +24,7 @@ You pass in a natural-language query and get back:
 Two structured LLM calls — no vector database required:
 
 1. **Retrieve**: the LLM reads the corpus index and selects relevant documents
-2. **Synthesise**: a second call drafts the `KnowledgeBrief`, citing only retrieved precedents
+2. **Synthesise**: a second call drafts the `KnowledgeBrief`, given only the retrieved precedents
 
 The in-memory corpus here has 5 documents. Swap it out for a vector store, a SharePoint search, or a Notion API call and the schema and synthesis step stay identical.
 
@@ -68,6 +73,9 @@ python examples/23-knowledge-mgmt/main.py
 23-knowledge-mgmt/
   src/schema.py      # Precedent, KnowledgeBrief
   src/workflow.py    # LLM-as-retriever + citation-grounded synthesis
+  src/agents.py      # The two model calls
+  src/prompts.py     # Instructions for the two calls
+  src/corpus.py      # The five sample documents
   main.py            # 2 queries: EMEA SaaS GTM, IoT pilot lessons
   README.md
 ```
