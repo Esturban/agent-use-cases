@@ -1,0 +1,121 @@
+{
+  "id": "18-fundraising-agent",
+  "name": "Fundraising package generator",
+  "purpose": "Three sets of investor materials, for venture capital, private equity and family offices, for a company raising money.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "langchain_core",
+      "for": "Holds the role messages"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with the sample company brief",
+      "lane": 0,
+      "source": "examples/18-fundraising-agent/main.py:44"
+    },
+    {
+      "id": "vc",
+      "type": "serviceTask",
+      "text": "Draft the venture capital materials",
+      "lane": 2,
+      "source": "examples/18-fundraising-agent/src/workflow.py:17"
+    },
+    {
+      "id": "pe",
+      "type": "serviceTask",
+      "text": "Draft the private equity materials",
+      "lane": 2,
+      "source": "examples/18-fundraising-agent/src/workflow.py:18"
+    },
+    {
+      "id": "fo",
+      "type": "serviceTask",
+      "text": "Draft the family office materials",
+      "lane": 2,
+      "source": "examples/18-fundraising-agent/src/workflow.py:19"
+    },
+    {
+      "id": "pack",
+      "type": "serviceTask",
+      "text": "Pack all three, round fixed as Series B",
+      "lane": 1,
+      "source": "examples/18-fundraising-agent/src/workflow.py:21"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the fundraising package",
+      "lane": 1,
+      "source": "examples/18-fundraising-agent/main.py:48"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Materials ready for all three investors",
+      "lane": 0,
+      "source": "examples/18-fundraising-agent/main.py:77"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "vc"
+    },
+    {
+      "from": "vc",
+      "to": "pe"
+    },
+    {
+      "from": "pe",
+      "to": "fo"
+    },
+    {
+      "from": "fo",
+      "to": "pack"
+    },
+    {
+      "from": "pack",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample company brief held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "42-adaptive-investor-outreach builds on it"
+  ],
+  "read": "code"
+}
