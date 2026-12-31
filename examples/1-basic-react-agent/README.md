@@ -2,10 +2,14 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Esturban/agent-use-cases/blob/main/examples/1-basic-react-agent/basic_react_agent_workbook.ipynb)
 
-
 A minimal ReAct agent with two math tools (`add`, `multiply`). The model reasons,
-calls a tool, observes the result, and answers -- using only the tools, never its
-own arithmetic.
+calls a tool, observes the result, and answers -- it is told to use only the tools,
+not its own arithmetic.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The model reads each sum, asks for add or multiply as often as it needs, then the answer and every tool call are printed." src="workflow.svg">
+</picture>
 
 **Keys:** `OPENAI_API_KEY`
 

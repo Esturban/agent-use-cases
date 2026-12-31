@@ -1,0 +1,107 @@
+{
+  "id": "1-basic-react-agent",
+  "name": "Basic ReAct agent with two math tools",
+  "purpose": "Answers to sample sums, with each tool call shown, for someone learning how a tool-using agent loops.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "LangGraph create_react_agent",
+      "for": "Runs the model and tool loop"
+    },
+    {
+      "name": "LangChain tool",
+      "for": "Turns add and multiply into tools"
+    },
+    {
+      "name": "load_dotenv",
+      "for": "Loads the API key from .env"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample question",
+      "lane": 0,
+      "source": "examples/1-basic-react-agent/main.py:21"
+    },
+    {
+      "id": "think",
+      "type": "serviceTask",
+      "text": "Read the question and results so far",
+      "lane": 2,
+      "source": "examples/1-basic-react-agent/src/workflow.py:15"
+    },
+    {
+      "id": "ask",
+      "type": "exclusiveGateway",
+      "text": "Does the model ask for a tool?",
+      "lane": 1,
+      "source": "examples/1-basic-react-agent/src/workflow.py:16"
+    },
+    {
+      "id": "tool",
+      "type": "serviceTask",
+      "text": "Run add or multiply",
+      "lane": 1,
+      "source": "examples/1-basic-react-agent/src/tools.py:7"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Messages and answer have been printed",
+      "lane": 0,
+      "source": "examples/1-basic-react-agent/main.py:26"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "think"
+    },
+    {
+      "from": "think",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "tool",
+      "text": "Yes"
+    },
+    {
+      "from": "tool",
+      "to": "think"
+    },
+    {
+      "from": "ask",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample questions held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
