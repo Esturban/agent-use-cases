@@ -4,6 +4,10 @@
 
 Investors and acquirers need to read a pile of documents — financials, contracts, regulatory notices, management bios — and surface every risk before signing a deal. This example automates that review, producing a scored risk register with a clear go/no-go recommendation.
 
+![Each document is read on its own, then all findings are merged into one risk report that is printed.](workflow.svg)
+
+Example [38 Deal Room Analyst](../38-deal-room-analyst) lists this one as a prerequisite.
+
 ---
 
 ## What it does
