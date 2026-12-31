@@ -2,6 +2,10 @@
 
 Two-stage pipeline that parses raw incident logs into a structured timeline, then drafts a complete blameless postmortem document.
 
+![An incident log becomes a timeline, the timeline becomes a draft postmortem, and the draft is printed.](workflow.svg)
+
+Example [40 Self-Healing CI Agent](../40-self-healing-ci-agent) lists this one as a prerequisite.
+
 ## What it does
 
 Takes unstructured incident log text (timestamps, severity markers, free-form notes) and runs it through two sequential LLM calls:

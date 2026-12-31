@@ -1,0 +1,122 @@
+{
+  "id": "36-incident-postmortem-drafter",
+  "name": "Incident postmortem drafter",
+  "purpose": "A draft blameless postmortem, made from a raw incident log, for the team that ran the incident.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "AI model",
+    "Script"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start it with an incident log",
+      "lane": 0,
+      "source": "examples/36-incident-postmortem-drafter/main.py:27"
+    },
+    {
+      "id": "parse",
+      "type": "serviceTask",
+      "text": "Turn the log into a timeline",
+      "lane": 1,
+      "source": "examples/36-incident-postmortem-drafter/src/workflow.py:13"
+    },
+    {
+      "id": "draft",
+      "type": "serviceTask",
+      "text": "Draft the postmortem from the timeline",
+      "lane": 1,
+      "source": "examples/36-incident-postmortem-drafter/src/workflow.py:25"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the postmortem on screen",
+      "lane": 2,
+      "source": "examples/36-incident-postmortem-drafter/main.py:29"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Draft ready to read",
+      "lane": 0,
+      "source": "examples/36-incident-postmortem-drafter/main.py:46"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "parse"
+    },
+    {
+      "from": "parse",
+      "to": "draft"
+    },
+    {
+      "from": "draft",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "on_failure": "The run stops with an error on screen. The example adds no retry of its own. Nobody else is told.",
+  "takes": "not measured",
+  "touches": [
+    "OpenAI API",
+    "Sample incident log held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "40-self-healing-ci-agent lists it as a prerequisite"
+  ],
+  "did": "This is an example that someone starts by hand, and no run record is kept.",
+  "covers": [],
+  "gaps": [
+    {
+      "text": "The second model call sees only the timeline, not the original log.",
+      "source": "examples/36-incident-postmortem-drafter/src/workflow.py:29"
+    },
+    {
+      "text": "The model writes the timeline again inside the postmortem. Nothing checks it matches the first one.",
+      "source": "examples/36-incident-postmortem-drafter/src/schema.py:28"
+    },
+    {
+      "text": "The model works out the incident length. No code checks the sum.",
+      "source": "examples/36-incident-postmortem-drafter/src/schema.py:20"
+    },
+    {
+      "text": "The draft is only printed. It is not saved.",
+      "source": "examples/36-incident-postmortem-drafter/main.py:29"
+    }
+  ],
+  "sense": {
+    "verdict": "keep",
+    "why": "Judged from the code only, as no run record is kept: it takes a log to a printed draft in two steps, and an error is shown to the person running it.",
+    "change": ""
+  },
+  "read": "code"
+}
