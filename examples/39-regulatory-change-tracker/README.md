@@ -2,6 +2,11 @@
 
 Delta-aware compliance pipeline: diffs a regulatory update against an existing obligation register, cross-references each new obligation against a contract corpus, scores exposure severity, and writes a versioned compliance state object.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A rule change is compared with the register, each new obligation is checked against the contracts, and the register gets a new version." src="workflow.svg">
+</picture>
+
 ## Prerequisites
 
 This example builds on patterns introduced in earlier examples:

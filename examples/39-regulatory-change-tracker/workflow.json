@@ -1,0 +1,136 @@
+{
+  "id": "39-regulatory-change-tracker",
+  "name": "Regulatory change tracker",
+  "purpose": "A list of new obligations, the contracts they affect and an updated register, for a compliance team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ThreadPoolExecutor",
+      "for": "Runs model calls at once"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample update",
+      "lane": 0,
+      "source": "examples/39-regulatory-change-tracker/main.py:253"
+    },
+    {
+      "id": "diff",
+      "type": "serviceTask",
+      "text": "Find obligations not yet in the register",
+      "lane": 2,
+      "source": "examples/39-regulatory-change-tracker/src/workflow.py:45"
+    },
+    {
+      "id": "any",
+      "type": "exclusiveGateway",
+      "text": "Any new obligations?",
+      "lane": 1,
+      "source": "examples/39-regulatory-change-tracker/src/workflow.py:148"
+    },
+    {
+      "id": "assess",
+      "type": "serviceTask",
+      "text": "Check each against contracts, up to 5 at once",
+      "lane": 2,
+      "source": "examples/39-regulatory-change-tracker/src/workflow.py:149"
+    },
+    {
+      "id": "state",
+      "type": "serviceTask",
+      "text": "Write the next version of the register",
+      "lane": 2,
+      "source": "examples/39-regulatory-change-tracker/src/workflow.py:113"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Build a summary with the worst rating",
+      "lane": 1,
+      "source": "examples/39-regulatory-change-tracker/src/workflow.py:174"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print findings and pending actions",
+      "lane": 1,
+      "source": "examples/39-regulatory-change-tracker/main.py:222"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Result printed for this update",
+      "lane": 0,
+      "source": "examples/39-regulatory-change-tracker/main.py:262"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "diff"
+    },
+    {
+      "from": "diff",
+      "to": "any"
+    },
+    {
+      "from": "any",
+      "to": "assess",
+      "text": "Yes"
+    },
+    {
+      "from": "any",
+      "to": "state",
+      "text": "No"
+    },
+    {
+      "from": "assess",
+      "to": "state"
+    },
+    {
+      "from": "state",
+      "to": "sum"
+    },
+    {
+      "from": "sum",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample updates, registers and contracts in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
