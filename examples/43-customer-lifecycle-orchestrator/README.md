@@ -2,6 +2,11 @@
 
 Lifecycle-stage state machine: routes a customer account through lead → onboarding → healthy → at-risk → renewal stages, dispatching a different specialist agent at each stage while accumulating updates in a single typed CustomerRecord.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A new signal goes to the one assistant for the customer&#x27;s stage, then a second model call decides whether the customer moves stage." src="workflow.svg">
+</picture>
+
 **Prerequisites:** [4-lead-qualifier](../4-lead-qualifier), [5-support-ticket-router](../5-support-ticket-router), [32-onboarding-orchestrator](../32-onboarding-orchestrator), [33-churn-signal-router](../33-churn-signal-router)
 
 ## What it does
@@ -52,7 +57,7 @@ main.py
                 +--------+ <-----------  healthy -----------> renewal
                 | at_risk |
                 +--------+
-                   |  retain + health>=0.6     renewal_prob>=0.7
+                   |  contract_expiry          renewal_prob>=0.7
                    +-----------------------> renewal ----------> healthy
 ```
 
