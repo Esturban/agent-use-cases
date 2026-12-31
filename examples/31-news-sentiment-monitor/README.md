@@ -2,6 +2,10 @@
 
 Brand and competitor news sentiment tracking via NewsAPI with week-over-week trend detection.
 
+![Recent articles on a brand are fetched, then scored by a model into a digest, or an empty digest is made when none are found.](workflow.svg)
+
+Example [41 Competitor Response Engine](../41-competitor-response-engine) lists this one as a prerequisite.
+
 ## What it does
 
 Fetches the last N days of news articles for a brand from NewsAPI, then uses GPT-4o-mini with structured output to classify each article's sentiment and produce a `SentimentDigest` — counts, average score, trend direction, notable shifts, and a narrative week summary.

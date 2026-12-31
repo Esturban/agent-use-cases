@@ -1,0 +1,164 @@
+{
+  "id": "31-news-sentiment-monitor",
+  "name": "News sentiment monitor",
+  "purpose": "A digest of how recent news speaks about a brand, for a marketing or communications reader.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "NewsAPI",
+      "for": "Finds the news articles"
+    },
+    {
+      "name": "requests",
+      "for": "Calls NewsAPI"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "NewsAPI",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start it with a brand name",
+      "lane": 0,
+      "source": "examples/31-news-sentiment-monitor/main.py:19"
+    },
+    {
+      "id": "fetch",
+      "type": "serviceTask",
+      "text": "Fetch up to 20 recent articles",
+      "lane": 2,
+      "source": "examples/31-news-sentiment-monitor/src/news_client.py:12"
+    },
+    {
+      "id": "any",
+      "type": "exclusiveGateway",
+      "text": "Any articles?",
+      "lane": 1,
+      "source": "examples/31-news-sentiment-monitor/src/workflow.py:13"
+    },
+    {
+      "id": "empty",
+      "type": "serviceTask",
+      "text": "Make an empty neutral digest",
+      "lane": 1,
+      "source": "examples/31-news-sentiment-monitor/src/workflow.py:14"
+    },
+    {
+      "id": "score",
+      "type": "serviceTask",
+      "text": "Score each article and write the digest",
+      "lane": 3,
+      "source": "examples/31-news-sentiment-monitor/src/workflow.py:40"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the digest on screen",
+      "lane": 1,
+      "source": "examples/31-news-sentiment-monitor/main.py:20"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Digest ready to read",
+      "lane": 0,
+      "source": "examples/31-news-sentiment-monitor/main.py:20"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "fetch"
+    },
+    {
+      "from": "fetch",
+      "to": "any"
+    },
+    {
+      "from": "any",
+      "to": "empty",
+      "text": "No"
+    },
+    {
+      "from": "any",
+      "to": "score",
+      "text": "Yes"
+    },
+    {
+      "from": "empty",
+      "to": "show"
+    },
+    {
+      "from": "score",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "on_failure": "The run stops with an error on screen. Nobody else is told. No articles is not an error: the digest is empty.",
+  "takes": "not measured",
+  "touches": [
+    "NewsAPI",
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "A NewsAPI key",
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "41-competitor-response-engine lists it as a prerequisite"
+  ],
+  "did": "This is an example that someone starts by hand, and no run record is kept.",
+  "covers": [],
+  "gaps": [
+    {
+      "text": "A week-over-week trend is promised, but one time window is fetched and nothing earlier is stored.",
+      "source": "examples/31-news-sentiment-monitor/README.md:3"
+    },
+    {
+      "text": "Only the first 20 articles are read, newest first.",
+      "source": "examples/31-news-sentiment-monitor/src/news_client.py:19"
+    },
+    {
+      "text": "The model sees headlines and short descriptions, not the full articles.",
+      "source": "examples/31-news-sentiment-monitor/src/workflow.py:34"
+    },
+    {
+      "text": "The model does the counting and the average. No code checks them.",
+      "source": "examples/31-news-sentiment-monitor/src/schema.py:22"
+    },
+    {
+      "text": "Nothing schedules it. A person has to start each run.",
+      "source": "examples/31-news-sentiment-monitor/main.py:23"
+    }
+  ],
+  "sense": {
+    "verdict": "fix",
+    "why": "Judged from the code only, as no run record is kept: it promises a week-over-week trend but keeps no earlier result to compare with.",
+    "change": "Store each digest and compare with the last one, or drop the week-over-week claim."
+  },
+  "read": "code"
+}
