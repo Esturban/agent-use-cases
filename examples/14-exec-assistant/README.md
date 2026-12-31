@@ -4,6 +4,11 @@
 
 Turns a messy email thread or meeting transcript into a ready-to-send reply, a prioritised task list, and a follow-up tracker — all in one pass. Built for chiefs of staff, EAs, and anyone who manages high-volume correspondence.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A sample email thread goes to the model, which returns a draft reply, action items and follow-ups that the script prints." src="workflow.svg">
+</picture>
+
 ---
 
 ## What it does
@@ -74,6 +79,7 @@ python examples/14-exec-assistant/main.py
 14-exec-assistant/
   src/schema.py      # ExecOutput, ActionItem, and FollowUpEntry Pydantic models
   src/workflow.py    # Builds the prompt and calls the model with structured output
+  src/prompts.py     # The assistant instructions
   main.py            # Runs a three-party email thread with an SLA dispute scenario
   README.md
 ```
