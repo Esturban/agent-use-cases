@@ -7,6 +7,11 @@ verify them against purchase orders and goods receipts before authorising paymen
 Manual 3-way matching is slow, error-prone, and bottlenecks finance operations —
 especially at month-end when invoice volumes spike.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A model reads an invoice, code looks up the order and goods receipt, and the model compares them and picks who should approve it." src="workflow.svg">
+</picture>
+
 ## How It Works
 
 A 3-stage pipeline handles each invoice:
@@ -21,9 +26,9 @@ A 3-stage pipeline handles each invoice:
 3. **LLM Match Classification** (`gpt-4.1-nano`) — compares invoice vs PO vs GR,
    classifies any discrepancies (`quantity_short`, `price_variance`, `gr_missing`,
    `po_not_found`, `duplicate`), assigns severity (`info`, `warn`, `block`), and
-   determines the approval tier deterministically from the severity and total amount.
+   picks the approval tier from the severity and total amount, following rules in its prompt.
 
-Approval routing is fully deterministic from the LLM output:
+Approval routing is chosen by the LLM, which is told these rules:
 
 | Condition | Approval Tier |
 |-----------|---------------|
