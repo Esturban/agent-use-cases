@@ -2,9 +2,14 @@
 
 Patient eligibility-filtered clinical trial search via ClinicalTrials.gov API with plain-language match summaries.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The script searches ClinicalTrials.gov for recruiting trials by condition, then a model filters and ranks them for the patient." src="workflow.svg">
+</picture>
+
 ## What it does
 
-Takes a patient's condition, age, location, and any exclusion criteria, queries the public ClinicalTrials.gov API (no key required), then uses GPT-4o-mini to filter and rank matching trials by eligibility confidence. Returns a structured result with plain-language eligibility summaries and match reasoning per trial.
+Takes a patient's condition, age, location, and any exclusion criteria, queries the public ClinicalTrials.gov API (no key required), then uses GPT-4.1-nano to filter and rank matching trials by eligibility confidence. Returns a structured result with plain-language eligibility summaries and match reasoning per trial.
 
 ## Architecture
 

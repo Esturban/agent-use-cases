@@ -1,0 +1,131 @@
+{
+  "id": "34-clinical-trial-finder",
+  "name": "Clinical trial finder",
+  "purpose": "A ranked list of recruiting trials that may fit a patient, in plain words, for a research coordinator.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ClinicalTrials.gov API",
+      "for": "Source of the recruiting trials"
+    },
+    {
+      "name": "requests",
+      "for": "Calls the trials API"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "ClinicalTrials.gov",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample patient",
+      "lane": 0,
+      "source": "examples/34-clinical-trial-finder/main.py:28"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Return up to 10 recruiting trials",
+      "lane": 2,
+      "source": "examples/34-clinical-trial-finder/src/fda_client.py:7"
+    },
+    {
+      "id": "q",
+      "type": "exclusiveGateway",
+      "text": "Any trials found?",
+      "lane": 1,
+      "source": "examples/34-clinical-trial-finder/src/workflow.py:16"
+    },
+    {
+      "id": "rank",
+      "type": "serviceTask",
+      "text": "Filter and rank trials for the patient",
+      "lane": 3,
+      "source": "examples/34-clinical-trial-finder/src/workflow.py:28"
+    },
+    {
+      "id": "empty",
+      "type": "serviceTask",
+      "text": "Make an empty result",
+      "lane": 1,
+      "source": "examples/34-clinical-trial-finder/src/workflow.py:17"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the matching trials",
+      "lane": 1,
+      "source": "examples/34-clinical-trial-finder/main.py:31"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Matches ready to review",
+      "lane": 0,
+      "source": "examples/34-clinical-trial-finder/main.py:43"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "rank",
+      "text": "Yes"
+    },
+    {
+      "from": "q",
+      "to": "empty",
+      "text": "No"
+    },
+    {
+      "from": "rank",
+      "to": "show"
+    },
+    {
+      "from": "empty",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "ClinicalTrials.gov API",
+    "OpenAI API",
+    "Sample patient details held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
