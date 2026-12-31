@@ -1,0 +1,125 @@
+{
+  "id": "30-supplier-risk-scorer",
+  "name": "Supplier risk scorer",
+  "purpose": "A ranked register of country risk for each supplier with an action for each, for a procurement team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "World Bank API",
+      "for": "Source of the governance scores"
+    },
+    {
+      "name": "urllib",
+      "for": "Calls the World Bank API"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "World Bank API",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample supplier list",
+      "lane": 0,
+      "source": "examples/30-supplier-risk-scorer/main.py:27"
+    },
+    {
+      "id": "code",
+      "type": "serviceTask",
+      "text": "Turn each country name into a code",
+      "lane": 1,
+      "source": "examples/30-supplier-risk-scorer/src/workflow.py:44"
+    },
+    {
+      "id": "wgi",
+      "type": "serviceTask",
+      "text": "Return four governance scores per country",
+      "lane": 2,
+      "source": "examples/30-supplier-risk-scorer/src/wb_client.py:43"
+    },
+    {
+      "id": "year",
+      "type": "serviceTask",
+      "text": "Return the year of the data",
+      "lane": 2,
+      "source": "examples/30-supplier-risk-scorer/src/wb_client.py:60"
+    },
+    {
+      "id": "rank",
+      "type": "serviceTask",
+      "text": "Score, rank and suggest an action",
+      "lane": 3,
+      "source": "examples/30-supplier-risk-scorer/src/workflow.py:59"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the risk register and summary",
+      "lane": 1,
+      "source": "examples/30-supplier-risk-scorer/main.py:37"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Risk register ready to read",
+      "lane": 0,
+      "source": "examples/30-supplier-risk-scorer/main.py:55"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "code"
+    },
+    {
+      "from": "code",
+      "to": "wgi"
+    },
+    {
+      "from": "wgi",
+      "to": "year"
+    },
+    {
+      "from": "year",
+      "to": "rank"
+    },
+    {
+      "from": "rank",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "World Bank API",
+    "OpenAI API",
+    "Sample supplier lists held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

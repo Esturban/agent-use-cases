@@ -1,6 +1,13 @@
 # 21 — Client Intelligence Monitor
 
-Give it a company name. It searches four sources in parallel — press, regulatory filings, leadership changes, market signals — and delivers a single structured brief with recommended account actions.
+Give it a company name. It searches four mock sources — press, regulatory filings, leadership changes, market signals — and delivers a single structured brief with recommended account actions.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The model searches sample company sources as it sees fit, writes its findings, turns them into a fixed brief with next actions, and the script prints it." src="workflow.svg">
+</picture>
+
+[41 Competitor Response Engine](../41-competitor-response-engine) lists this example as a prerequisite.
 
 ---
 
@@ -70,7 +77,10 @@ python examples/21-client-intel/main.py
 ```
 21-client-intel/
   src/schema.py      # FundingEvent, LeadershipChange, RegulatoryExposure, StrategicSignal, ClientIntelBrief
-  src/workflow.py    # ReAct agent + four mock source tools
+  src/workflow.py    # ReAct agent, then the structured brief call
+  src/tools.py       # Four mock source tools
+  src/prompts.py     # Instructions for the agent
+  demo.py            # Web page version of the example
   main.py            # 2 companies: Acme Corp, Beta Industries
   README.md
 ```

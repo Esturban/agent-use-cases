@@ -4,17 +4,24 @@
 
 Private equity and corporate development teams spend days scoring acquisition candidates in spreadsheets. This agent replaces that with a consistent, auditable shortlist — scored against your own criteria in seconds.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The model scores sample acquisition targets on three measures, drops weak ones and ranks the rest, and the script prints them." src="workflow.svg">
+</picture>
+
+[38 Deal Room Analyst](../38-deal-room-analyst) lists this example as a prerequisite.
+
 ---
 
 ## What it does
 
-You provide an acquirer brief (sector focus, revenue range, margin floor, geography) and a list of target companies with their key metrics. The agent scores each target across three dimensions — strategic fit, financial fit, and operational fit — on a 0–10 scale each. Targets that fail any minimum threshold are filtered out; the rest are ranked by composite score with a one-sentence investment thesis, top risks, and a recommended next step per candidate.
+You provide an acquirer brief (sector focus, revenue range, margin floor, geography) and a list of target companies with their key metrics. The agent scores each target across three dimensions — strategic fit, financial fit, and operational fit — on a 0–10 scale each. The agent is told to filter out targets that fail any minimum threshold; the rest are ranked by composite score with a one-sentence investment thesis, top risks, and a recommended next step per candidate.
 
 ---
 
 ## How it works
 
-The agent reads the acquirer brief and applies a rubric that scores each target on strategic alignment, financial profile, and integration complexity. Any target that falls below the minimum threshold on any dimension is removed from the shortlist and listed separately as screened out. For targets that clear all thresholds, the agent sums the three dimension scores into a composite out of 30 and ranks them. Every score comes with a rationale tied to the data in the brief, so the ranking can be explained and challenged.
+The agent reads the acquirer brief and applies a rubric that scores each target on strategic alignment, financial profile, and integration complexity. The agent is told to remove any target that falls below the minimum threshold on any dimension and to list it separately as screened out. For targets that clear all thresholds, the agent sums the three dimension scores into a composite out of 30 and ranks them. Every score comes with a rationale tied to the data in the brief, so the ranking can be explained and challenged.
 
 ---
 

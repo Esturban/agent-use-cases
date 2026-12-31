@@ -2,12 +2,18 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Esturban/agent-use-cases/blob/main/examples/3-invoice-extractor/invoice_extractor_workbook.ipynb)
 
-
 An agent that reads raw invoice text and returns a **fully structured Invoice object** --
 vendor, date, every line item, subtotal, tax, and total.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Each sample invoice is read by the model into fixed fields; a total of zero or less stops the run, otherwise it is printed." src="workflow.svg">
+</picture>
+
+[26 Invoice Extraction with PydanticAI](../26-pydantic-ai-agent) builds the same invoice extractor with another framework, for comparison.
+
 **What this teaches:** Pydantic schemas as contracts. The model must populate
-every field correctly or the call retries. A `field_validator` on `total_amount`
+every field correctly or the call fails with an error. A `field_validator` on `total_amount`
 ensures the agent can never return a zero or negative total -- validation is
 part of the agent's output contract, not an afterthought.
 
@@ -21,7 +27,7 @@ python examples/3-invoice-extractor/main.py
 
 ```
 invoice text  →  LLM + Invoice schema  →  validated Invoice object
-                                          (retries if validation fails)
+                                          (stops with an error if validation fails)
 ```
 
 ## What you'll see

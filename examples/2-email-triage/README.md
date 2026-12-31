@@ -2,9 +2,13 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Esturban/agent-use-cases/blob/main/examples/2-email-triage/email_triage_workbook.ipynb)
 
-
 An agent that reads a raw email and returns a **typed classification** --
 urgency, category, a one-line summary, and a recommended action.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Each sample email goes to the model, which returns urgency, category, summary and action; the script prints the first three." src="workflow.svg">
+</picture>
 
 **What this teaches:** `with_structured_output()` forces the model to return
 a Pydantic schema instead of free text. `urgency` is always `"high" | "medium" | "low"` --

@@ -1,6 +1,13 @@
 # 41 — Competitor Response Engine
 
-Closed-loop signal-to-action pipeline: monitors competitor and brand signals, classifies response urgency (ignore/watch/respond), and only when responding generates a counter-campaign brief then fans out to a full content pack.
+Signal-to-action pipeline: takes a batch of competitor and brand signals, classifies response urgency (ignore/watch/respond), and only when responding generates a counter-campaign brief then fans out to a full content pack.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Competitor news is rated first. Only a respond rating leads to a brief and then an email, social posts and a blog outline written at once." src="workflow.svg">
+</picture>
+
+Builds on [37 Campaign Brief Fan-Out](../37-campaign-brief-fan-out), [31 News Sentiment Monitor](../31-news-sentiment-monitor) and [21 Client Intelligence Monitor](../21-client-intel).
 
 ## What it does
 
@@ -38,7 +45,7 @@ main.py
 
 ## Harness focus
 
-Closed-loop signal-to-action with a conditional gate. A monitoring agent surfaces competitor and brand signals; a gate agent classifies response urgency (ignore/watch/respond); only on "respond" does the orchestrator spin up a counter-campaign brief and content fan-out, keeping expensive generation conditional on signal strength.
+Signal-to-action with a conditional gate. The script passes in hand-written competitor and brand signals; a gate agent classifies response urgency (ignore/watch/respond); only on "respond" does the orchestrator spin up a counter-campaign brief and content fan-out, keeping expensive generation conditional on signal strength.
 
 ## Framework
 
@@ -50,7 +57,7 @@ This example builds on patterns from:
 
 - **#21 — client-intel**: structured competitor intelligence extraction
 - **#31 — news-sentiment-monitor**: signal ingestion and classification from news feeds
-- **#37 — campaign-brief-fan-out**: parallel content generation from a structured brief (the fan-out stage is reused directly here)
+- **#37 — campaign-brief-fan-out**: parallel content generation from a structured brief (the fan-out stage is copied and adapted here)
 
 ## Comparable patterns
 

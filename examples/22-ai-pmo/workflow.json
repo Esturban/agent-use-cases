@@ -1,0 +1,123 @@
+{
+  "id": "22-ai-pmo",
+  "name": "AI project manager",
+  "purpose": "A running project record with a red, amber or green status and summary, for a project lead.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with three sample project updates",
+      "lane": 0,
+      "source": "examples/22-ai-pmo/main.py:41"
+    },
+    {
+      "id": "blank",
+      "type": "serviceTask",
+      "text": "Make a blank project record, set to green",
+      "lane": 1,
+      "source": "examples/22-ai-pmo/src/workflow.py:89"
+    },
+    {
+      "id": "pick",
+      "type": "serviceTask",
+      "text": "Pick out the changes in one update",
+      "lane": 2,
+      "source": "examples/22-ai-pmo/src/workflow.py:58"
+    },
+    {
+      "id": "merge",
+      "type": "serviceTask",
+      "text": "Merge them, then set status and summary",
+      "lane": 2,
+      "source": "examples/22-ai-pmo/src/workflow.py:72"
+    },
+    {
+      "id": "q",
+      "type": "exclusiveGateway",
+      "text": "More updates?",
+      "lane": 1,
+      "source": "examples/22-ai-pmo/src/workflow.py:91"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the record after each step",
+      "lane": 1,
+      "source": "examples/22-ai-pmo/main.py:42"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Project history printed",
+      "lane": 0,
+      "source": "examples/22-ai-pmo/main.py:59"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "blank"
+    },
+    {
+      "from": "blank",
+      "to": "pick"
+    },
+    {
+      "from": "pick",
+      "to": "merge"
+    },
+    {
+      "from": "merge",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "pick",
+      "text": "Yes"
+    },
+    {
+      "from": "q",
+      "to": "show",
+      "text": "No"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample updates held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "39-regulatory-change-tracker builds on its patterns"
+  ],
+  "read": "code"
+}

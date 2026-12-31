@@ -1,0 +1,160 @@
+{
+  "id": "42-adaptive-investor-outreach",
+  "name": "Adaptive investor outreach",
+  "purpose": "Pitch material for three kinds of investor, with each projected figure checked by three models, for a fundraiser.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ThreadPoolExecutor",
+      "for": "Runs model calls at once"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "OpenRouter",
+      "for": "Reaches the three checking models"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "openai/gpt-4.1-nano",
+      "for": "Checks figures, through OpenRouter"
+    },
+    {
+      "name": "mistralai/mistral-small-3.2-24b-instruct",
+      "for": "Checks figures, through OpenRouter"
+    },
+    {
+      "name": "meta-llama/llama-3.1-8b-instruct",
+      "for": "Checks figures, through OpenRouter"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample company",
+      "lane": 0,
+      "source": "examples/42-adaptive-investor-outreach/main.py:113"
+    },
+    {
+      "id": "proj",
+      "type": "serviceTask",
+      "text": "Project three years of figures",
+      "lane": 2,
+      "source": "examples/42-adaptive-investor-outreach/src/workflow.py:56"
+    },
+    {
+      "id": "mats",
+      "type": "serviceTask",
+      "text": "Write pitches for 3 investor types at once",
+      "lane": 2,
+      "source": "examples/42-adaptive-investor-outreach/src/workflow.py:171"
+    },
+    {
+      "id": "claims",
+      "type": "serviceTask",
+      "text": "Turn the figures into five claims",
+      "lane": 1,
+      "source": "examples/42-adaptive-investor-outreach/src/workflow.py:112"
+    },
+    {
+      "id": "check",
+      "type": "serviceTask",
+      "text": "Three models judge each claim, all at once",
+      "lane": 2,
+      "source": "examples/42-adaptive-investor-outreach/src/workflow.py:186"
+    },
+    {
+      "id": "flag",
+      "type": "serviceTask",
+      "text": "Flag claims that two or more dispute",
+      "lane": 1,
+      "source": "examples/42-adaptive-investor-outreach/src/workflow.py:197"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the package",
+      "lane": 1,
+      "source": "examples/42-adaptive-investor-outreach/main.py:116"
+    },
+    {
+      "id": "save",
+      "type": "serviceTask",
+      "text": "Save the package as a JSON file",
+      "lane": 1,
+      "source": "examples/42-adaptive-investor-outreach/main.py:120"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Package written for this company",
+      "lane": 0,
+      "source": "examples/42-adaptive-investor-outreach/main.py:121"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "proj"
+    },
+    {
+      "from": "proj",
+      "to": "mats"
+    },
+    {
+      "from": "mats",
+      "to": "claims"
+    },
+    {
+      "from": "claims",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "flag"
+    },
+    {
+      "from": "flag",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "save"
+    },
+    {
+      "from": "save",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "OpenRouter API",
+    "Sample companies held in main.py",
+    "One JSON file per company",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "An OpenRouter API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

@@ -2,6 +2,13 @@
 
 One campaign brief fans out in parallel to three specialist agents — email copywriter, social media strategist, and SEO blog planner — and assembles the results into a typed `ContentPack`.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="One campaign brief goes to three writers at once, for an email, social posts and a blog outline, then the results are packed and printed." src="workflow.svg">
+</picture>
+
+Example [41 Competitor Response Engine](../41-competitor-response-engine) lists this one as a prerequisite.
+
 ## What it does
 
 Takes a structured campaign brief (topic, audience, key message, tone, CTA) and runs three specialist LLM agents concurrently:
@@ -17,7 +24,7 @@ All three run in parallel via `ThreadPoolExecutor`; the `ContentPack` is assembl
 ```
 main.py
 └── src/workflow.py        # run(brief) → ContentPack via ThreadPoolExecutor(max_workers=3)
-    ├── src/agents.py      # _write_email / _write_social / _write_blog
+    │                      # _write_email / _write_social / _write_blog live in workflow.py
     ├── src/prompts.py     # EMAIL_SYSTEM, SOCIAL_SYSTEM, BLOG_SYSTEM
     └── src/schema.py      # CampaignBrief, EmailCopy, SocialPost, BlogOutline, ContentPack
 ```

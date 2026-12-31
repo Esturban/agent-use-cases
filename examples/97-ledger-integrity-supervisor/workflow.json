@@ -1,0 +1,239 @@
+{
+  "id": "97-ledger-integrity-supervisor",
+  "name": "Ledger integrity supervisor",
+  "purpose": "A register of period-close exceptions, a close status and an audit narrative, for a financial controller.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps and the branch"
+    },
+    {
+      "name": "interrupt and Command",
+      "for": "Pause the run and resume it with a decision"
+    },
+    {
+      "name": "InMemorySaver",
+      "for": "Holds the paused run in memory"
+    },
+    {
+      "name": "LangChain ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Human reviewer"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample close",
+      "lane": 0,
+      "source": "examples/97-ledger-integrity-supervisor/main.py:150"
+    },
+    {
+      "id": "jv",
+      "type": "serviceTask",
+      "text": "Check journal entries balance",
+      "lane": 1,
+      "source": "examples/97-ledger-integrity-supervisor/src/workflow.py:107"
+    },
+    {
+      "id": "bank",
+      "type": "serviceTask",
+      "text": "Check bank lines against the ledger",
+      "lane": 1,
+      "source": "examples/97-ledger-integrity-supervisor/src/workflow.py:108"
+    },
+    {
+      "id": "fa",
+      "type": "serviceTask",
+      "text": "Check fixed asset figures",
+      "lane": 1,
+      "source": "examples/97-ledger-integrity-supervisor/src/workflow.py:109"
+    },
+    {
+      "id": "fraud",
+      "type": "serviceTask",
+      "text": "Screen payments for fraud signs",
+      "lane": 1,
+      "source": "examples/97-ledger-integrity-supervisor/src/workflow.py:110"
+    },
+    {
+      "id": "sod",
+      "type": "serviceTask",
+      "text": "Check for conflicting access roles",
+      "lane": 1,
+      "source": "examples/97-ledger-integrity-supervisor/src/workflow.py:111"
+    },
+    {
+      "id": "cross",
+      "type": "serviceTask",
+      "text": "Find names that appear in several checks",
+      "lane": 1,
+      "source": "examples/97-ledger-integrity-supervisor/src/workflow.py:113"
+    },
+    {
+      "id": "gate",
+      "type": "exclusiveGateway",
+      "text": "Any item that needs sign-off?",
+      "lane": 1,
+      "source": "examples/97-ledger-integrity-supervisor/src/workflow.py:123"
+    },
+    {
+      "id": "pause",
+      "type": "serviceTask",
+      "text": "Pause and show the largest one",
+      "lane": 1,
+      "source": "examples/97-ledger-integrity-supervisor/src/workflow.py:146"
+    },
+    {
+      "id": "decide",
+      "type": "userTask",
+      "text": "Approve, edit or reject (script approves)",
+      "lane": 3,
+      "source": "examples/97-ledger-integrity-supervisor/main.py:163"
+    },
+    {
+      "id": "which",
+      "type": "exclusiveGateway",
+      "text": "Rejected?",
+      "lane": 1,
+      "source": "examples/97-ledger-integrity-supervisor/src/workflow.py:154"
+    },
+    {
+      "id": "no",
+      "type": "serviceTask",
+      "text": "Record as rejected, not executed",
+      "lane": 1,
+      "source": "examples/97-ledger-integrity-supervisor/src/workflow.py:155"
+    },
+    {
+      "id": "yes",
+      "type": "serviceTask",
+      "text": "Record as executed, with any edits",
+      "lane": 1,
+      "source": "examples/97-ledger-integrity-supervisor/src/workflow.py:167"
+    },
+    {
+      "id": "story",
+      "type": "serviceTask",
+      "text": "Write the audit narrative",
+      "lane": 2,
+      "source": "examples/97-ledger-integrity-supervisor/src/workflow.py:185"
+    },
+    {
+      "id": "status",
+      "type": "serviceTask",
+      "text": "Set close status and print the register",
+      "lane": 1,
+      "source": "examples/97-ledger-integrity-supervisor/src/workflow.py:189"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Register printed for this close",
+      "lane": 0,
+      "source": "examples/97-ledger-integrity-supervisor/main.py:181"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "jv"
+    },
+    {
+      "from": "jv",
+      "to": "bank"
+    },
+    {
+      "from": "bank",
+      "to": "fa"
+    },
+    {
+      "from": "fa",
+      "to": "fraud"
+    },
+    {
+      "from": "fraud",
+      "to": "sod"
+    },
+    {
+      "from": "sod",
+      "to": "cross"
+    },
+    {
+      "from": "cross",
+      "to": "gate"
+    },
+    {
+      "from": "gate",
+      "to": "pause",
+      "text": "Yes"
+    },
+    {
+      "from": "gate",
+      "to": "story",
+      "text": "No"
+    },
+    {
+      "from": "pause",
+      "to": "decide"
+    },
+    {
+      "from": "decide",
+      "to": "which"
+    },
+    {
+      "from": "which",
+      "to": "no",
+      "text": "Yes"
+    },
+    {
+      "from": "which",
+      "to": "yes",
+      "text": "No"
+    },
+    {
+      "from": "no",
+      "to": "story"
+    },
+    {
+      "from": "yes",
+      "to": "story"
+    },
+    {
+      "from": "story",
+      "to": "status"
+    },
+    {
+      "from": "status",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Two sample close cycles in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

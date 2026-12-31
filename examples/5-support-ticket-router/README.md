@@ -4,6 +4,13 @@
 
 Customer support teams waste time manually triaging tickets and writing first responses. This example automates both steps — classifying each inbound ticket and drafting a ready-to-send reply — so agents spend their time resolving issues, not routing them.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Each sample ticket is labelled by the model, the script picks that team&#x27;s instructions, and the model drafts a reply that is printed." src="workflow.svg">
+</picture>
+
+[43 Customer Lifecycle Orchestrator](../43-customer-lifecycle-orchestrator) lists this example as a prerequisite.
+
 ---
 
 ## What it does
@@ -14,7 +21,7 @@ A support ticket comes in as a subject, body, and customer name. The agent first
 
 ## How it works
 
-The agent runs two sequential calls. The first call reads the ticket and produces a structured classification — type, urgency, routing team, confidence score, and a one-sentence reason for the routing decision. The second call selects a team-specific prompt based on that routing result, then drafts the reply. An escalation flag on the draft acts as a checkpoint: tickets that need human review are held before they reach the customer.
+The agent runs two sequential calls. The first call reads the ticket and produces a structured classification — type, urgency, routing team, confidence score, and a one-sentence reason for the routing decision. The second call selects a team-specific prompt based on that routing result, then drafts the reply. An escalation flag on the draft marks tickets that need human review. The script only prints the flag; it holds and sends nothing.
 
 ---
 
@@ -86,6 +93,8 @@ python examples/5-support-ticket-router/main.py
 5-support-ticket-router/
   src/schema.py      # TicketClassification and DraftReply Pydantic models
   src/workflow.py    # Two-step classify-then-draft pipeline
+  src/prompts.py     # Instructions for the classifier and for each team
+  demo.py            # Web page version of the example
   main.py            # Runs three sample tickets and prints results
   README.md
 ```

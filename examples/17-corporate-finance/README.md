@@ -4,6 +4,13 @@
 
 An agent that tells a company whether it is ready to raise capital — and exactly what to fix first. CFOs, founders, and deal advisors use it before entering a Series B, growth equity round, or IPO process.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A sample company brief is scored by the model across five areas, and the script prints blockers, actions and time to ready." src="workflow.svg">
+</picture>
+
+[18 Fundraising Package Generator](../18-fundraising-agent) reuses this example's sample company brief.
+
 ---
 
 ## What it does
@@ -14,7 +21,7 @@ A company brief goes in (financials, governance, legal status, market position, 
 
 ## How it works
 
-The agent evaluates each dimension independently and applies a strict gate rule: a single fail verdict anywhere makes the overall status "not ready," regardless of how strong the other scores are. This prevents a 9/10 financial score from masking an unresolved IP ownership problem. The critical path lists only the actions that actually unblock the deal, ordered by urgency. The time-to-ready estimate reflects the worst-case remediation timeline across all failing or conditional dimensions.
+The agent evaluates all five dimensions in one call and is told to apply a strict gate rule: a single fail verdict anywhere makes the overall status "not ready," regardless of how strong the other scores are. This is meant to prevent a 9/10 financial score from masking an unresolved IP ownership problem. The critical path is an ordered list of the most important actions to reach ready status. The time-to-ready estimate is the model's own.
 
 ---
 
@@ -93,6 +100,7 @@ python examples/17-corporate-finance/main.py
 17-corporate-finance/
   src/schema.py      # Pydantic models: DimensionAssessment and ReadinessReport
   src/workflow.py    # Calls the model and returns a validated ReadinessReport
+  src/prompts.py     # The five areas and gate rules
   main.py            # Runs Volt Energy Technologies Series B scenario and prints the report
   README.md
 ```

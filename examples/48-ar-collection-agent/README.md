@@ -8,6 +8,11 @@ two-week-old invoice is appropriate, but that same tone on a 95-day debt looks
 unprofessional and risks escalating conflict. Manually drafting different letters for
 every aging tier is slow and inconsistent.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Code ranks each overdue customer and decides on a credit hold, a model drafts the letter or legal memo, and a sorted plan is printed." src="workflow.svg">
+</picture>
+
 ## Harness Focus
 
 **Aging-bucket state machine + tone-calibrated generation.**

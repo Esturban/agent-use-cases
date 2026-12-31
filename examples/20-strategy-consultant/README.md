@@ -2,6 +2,11 @@
 
 Give it a market name. It calls three research tools, pulls back market size, competitor profiles, and regulatory context, then delivers a structured verdict: enter, monitor, or avoid — with a scored opportunity/risk breakdown.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The model looks up sample market data as it sees fit, writes its findings, turns them into a fixed report with a verdict, and the script prints it." src="workflow.svg">
+</picture>
+
 ---
 
 ## What it does
@@ -68,7 +73,10 @@ python examples/20-strategy-consultant/main.py
 ```
 20-strategy-consultant/
   src/schema.py      # CompetitorProfile, OpportunityRisk, MarketAnalysis
-  src/workflow.py    # ReAct agent + three mock research tools
+  src/workflow.py    # ReAct agent, then the structured report call
+  src/tools.py       # Three mock research tools
+  src/prompts.py     # Instructions for the agent
+  demo.py            # Web page version of the example
   main.py            # 2 markets: B2B SaaS Europe, Industrial IoT USA
   README.md
 ```

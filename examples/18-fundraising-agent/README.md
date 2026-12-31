@@ -4,17 +4,24 @@
 
 Founders raising capital have to pitch the same company in completely different terms depending on who is sitting across the table. This agent takes a single company brief and produces three investor-ready packages — one for VCs, one for PE firms, and one for family offices — each written in the language and priorities that audience actually responds to.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="One company brief is drafted by the model three times, for three kinds of investor, then the script packs the results and prints them." src="workflow.svg">
+</picture>
+
+Reuses the sample company from [17 Corporate Finance Readiness Advisor](../17-corporate-finance), now for fundraising.
+
 ---
 
 ## What it does
 
-You provide a company brief with financials, team, and transaction details. The agent drafts a full fundraising package for each of three investor types: venture capital, private equity, and family office. Each package includes an investor thesis, the metrics that matter to that persona, a tailored narrative angle, specific asks, pre-emptive objection responses, and a recommended document sequence. All three are assembled into one consolidated output alongside universal value propositions that land across all audiences.
+You provide a company brief with financials, team, and transaction details. The agent drafts a full fundraising package for each of three investor types: venture capital, private equity, and family office. Each package includes an investor thesis, the metrics that matter to that persona, a tailored narrative angle, specific asks, pre-emptive objection responses, and a recommended document sequence. All three are assembled into one consolidated output alongside universal value propositions, which are the first three venture capital headline metrics.
 
 ---
 
 ## How it works
 
-Three separate LLM calls run in sequence, each given the same company brief but a different persona-specific system prompt. The VC call is framed around growth, TAM, and ARR momentum. The PE call emphasises EBITDA potential and exit multiples. The family office call focuses on capital preservation and downside protection. Every call returns the same `FundraisingMaterials` structure, so the content is fully comparable across personas. The three outputs are then assembled into a single `FundraisingPackage` alongside cross-audience value props.
+Three separate LLM calls run in sequence, each given the same company brief but a different persona-specific system prompt. The VC call is framed around growth, TAM, and ARR momentum. The PE call emphasises EBITDA potential and exit multiples. The family office call focuses on capital preservation and downside protection. Every call returns the same `FundraisingMaterials` structure, so the content is fully comparable across personas. The three outputs are then assembled into a single `FundraisingPackage` alongside value props copied from the VC headline metrics.
 
 ---
 
@@ -105,6 +112,9 @@ python examples/18-fundraising-agent/main.py
 18-fundraising-agent/
   src/schema.py      # FundraisingMaterials and FundraisingPackage Pydantic models
   src/workflow.py    # Three persona-specific LLM calls assembled into one package
+  src/agents.py      # The model call for one investor type
+  src/prompts.py     # Instructions for the three investor types
+  demo.py            # Web page version of the example
   main.py            # Runs the Volt Energy Technologies Series B brief and prints all three personas
   README.md
 ```

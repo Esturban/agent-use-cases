@@ -1,10 +1,17 @@
 # 31 — News Sentiment Monitor
 
-Brand and competitor news sentiment tracking via NewsAPI with week-over-week trend detection.
+Brand and competitor news sentiment tracking via NewsAPI, one time window per run.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Recent articles on a brand are fetched, then scored by a model into a digest, or an empty digest is made when none are found." src="workflow.svg">
+</picture>
+
+Example [41 Competitor Response Engine](../41-competitor-response-engine) lists this one as a prerequisite.
 
 ## What it does
 
-Fetches the last N days of news articles for a brand from NewsAPI, then uses GPT-4o-mini with structured output to classify each article's sentiment and produce a `SentimentDigest` — counts, average score, trend direction, notable shifts, and a narrative week summary.
+Fetches the last N days of news articles for a brand from NewsAPI, then uses `gpt-4.1-nano` with structured output to classify each article's sentiment and produce a `SentimentDigest` — counts, average score, a trend direction the model judges from that one window, notable shifts, and a narrative week summary.
 
 ## Architecture
 

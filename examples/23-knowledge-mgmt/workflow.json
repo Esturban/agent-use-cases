@@ -1,0 +1,104 @@
+{
+  "id": "23-knowledge-mgmt",
+  "name": "Knowledge management brief",
+  "purpose": "A short brief on a question, citing past engagement documents and listing gaps, for a consultant.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample question",
+      "lane": 0,
+      "source": "examples/23-knowledge-mgmt/main.py:14"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Pick matching documents from a sample list",
+      "lane": 2,
+      "source": "examples/23-knowledge-mgmt/src/agents.py:10"
+    },
+    {
+      "id": "write",
+      "type": "serviceTask",
+      "text": "Write the brief and list the gaps",
+      "lane": 2,
+      "source": "examples/23-knowledge-mgmt/src/agents.py:24"
+    },
+    {
+      "id": "keep",
+      "type": "serviceTask",
+      "text": "Keep the first pick as the document list",
+      "lane": 1,
+      "source": "examples/23-knowledge-mgmt/src/agents.py:36"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the documents, brief and gaps",
+      "lane": 1,
+      "source": "examples/23-knowledge-mgmt/main.py:20"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Brief ready to read",
+      "lane": 0,
+      "source": "examples/23-knowledge-mgmt/main.py:30"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "write"
+    },
+    {
+      "from": "write",
+      "to": "keep"
+    },
+    {
+      "from": "keep",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Five sample documents held in src/corpus.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

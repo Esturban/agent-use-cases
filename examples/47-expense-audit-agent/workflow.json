@@ -1,0 +1,165 @@
+{
+  "id": "47-expense-audit-agent",
+  "name": "Expense audit",
+  "purpose": "A list of policy breaches and an approval level for an expense report, for the person approving it.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangChain ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample report",
+      "lane": 0,
+      "source": "examples/47-expense-audit-agent/main.py:75"
+    },
+    {
+      "id": "lim",
+      "type": "serviceTask",
+      "text": "Attach the policy limits to each line",
+      "lane": 1,
+      "source": "examples/47-expense-audit-agent/src/workflow.py:103"
+    },
+    {
+      "id": "audit",
+      "type": "serviceTask",
+      "text": "Find the policy breaches",
+      "lane": 2,
+      "source": "examples/47-expense-audit-agent/src/workflow.py:125"
+    },
+    {
+      "id": "tier",
+      "type": "exclusiveGateway",
+      "text": "Which approval level do the rules give?",
+      "lane": 1,
+      "source": "examples/47-expense-audit-agent/src/workflow.py:129"
+    },
+    {
+      "id": "auto",
+      "type": "serviceTask",
+      "text": "Set to auto approve",
+      "lane": 1,
+      "source": "examples/47-expense-audit-agent/src/workflow.py:77"
+    },
+    {
+      "id": "mgr",
+      "type": "serviceTask",
+      "text": "Set to line manager",
+      "lane": 1,
+      "source": "examples/47-expense-audit-agent/src/workflow.py:79"
+    },
+    {
+      "id": "dir",
+      "type": "serviceTask",
+      "text": "Set to finance director",
+      "lane": 1,
+      "source": "examples/47-expense-audit-agent/src/workflow.py:81"
+    },
+    {
+      "id": "rej",
+      "type": "serviceTask",
+      "text": "Set to rejected",
+      "lane": 1,
+      "source": "examples/47-expense-audit-agent/src/workflow.py:82"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the breaches and approval level",
+      "lane": 1,
+      "source": "examples/47-expense-audit-agent/main.py:16"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Result printed for this report",
+      "lane": 0,
+      "source": "examples/47-expense-audit-agent/main.py:27"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "lim"
+    },
+    {
+      "from": "lim",
+      "to": "audit"
+    },
+    {
+      "from": "audit",
+      "to": "tier"
+    },
+    {
+      "from": "tier",
+      "to": "auto",
+      "text": "No breaches"
+    },
+    {
+      "from": "tier",
+      "to": "mgr",
+      "text": "No block, no missing receipt"
+    },
+    {
+      "from": "tier",
+      "to": "dir",
+      "text": "Blocked, under 5000"
+    },
+    {
+      "from": "tier",
+      "to": "rej",
+      "text": "Otherwise"
+    },
+    {
+      "from": "auto",
+      "to": "show"
+    },
+    {
+      "from": "mgr",
+      "to": "show"
+    },
+    {
+      "from": "dir",
+      "to": "show"
+    },
+    {
+      "from": "rej",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Policy limits in src/tools.py",
+    "Three sample expense reports in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

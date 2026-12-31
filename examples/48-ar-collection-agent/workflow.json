@@ -1,0 +1,149 @@
+{
+  "id": "48-ar-collection-agent",
+  "name": "Overdue payment collection",
+  "purpose": "A ranked collection plan with draft letters and credit hold advice, for a finance team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangChain ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with six sample customers",
+      "lane": 0,
+      "source": "examples/48-ar-collection-agent/main.py:105"
+    },
+    {
+      "id": "sort",
+      "type": "serviceTask",
+      "text": "Set the next customer's tier, score, hold",
+      "lane": 1,
+      "source": "examples/48-ar-collection-agent/src/workflow.py:138"
+    },
+    {
+      "id": "due",
+      "type": "exclusiveGateway",
+      "text": "Is a letter needed?",
+      "lane": 1,
+      "source": "examples/48-ar-collection-agent/src/workflow.py:143"
+    },
+    {
+      "id": "letter",
+      "type": "serviceTask",
+      "text": "Draft a letter or legal memo for the tier",
+      "lane": 2,
+      "source": "examples/48-ar-collection-agent/src/workflow.py:158"
+    },
+    {
+      "id": "rec",
+      "type": "serviceTask",
+      "text": "Record the action for this customer",
+      "lane": 1,
+      "source": "examples/48-ar-collection-agent/src/workflow.py:161"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "More customers left?",
+      "lane": 1,
+      "source": "examples/48-ar-collection-agent/src/workflow.py:137"
+    },
+    {
+      "id": "plan",
+      "type": "serviceTask",
+      "text": "Sort by score and add up the totals",
+      "lane": 1,
+      "source": "examples/48-ar-collection-agent/src/workflow.py:173"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the plan and letter previews",
+      "lane": 1,
+      "source": "examples/48-ar-collection-agent/main.py:114"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Collection plan ready",
+      "lane": 0,
+      "source": "examples/48-ar-collection-agent/main.py:139"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "sort"
+    },
+    {
+      "from": "sort",
+      "to": "due"
+    },
+    {
+      "from": "due",
+      "to": "letter",
+      "text": "Yes"
+    },
+    {
+      "from": "due",
+      "to": "rec",
+      "text": "No"
+    },
+    {
+      "from": "letter",
+      "to": "rec"
+    },
+    {
+      "from": "rec",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "sort",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "plan",
+      "text": "No"
+    },
+    {
+      "from": "plan",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Six sample customers in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

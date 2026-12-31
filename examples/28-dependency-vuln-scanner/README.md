@@ -2,6 +2,13 @@
 
 Paste in a requirements.txt and get back a ranked CVE report with immediate action items. No API key needed for the vulnerability data — it calls OSV.dev (Google's open source vulnerability database) directly.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The script reads a package list, asks OSV.dev for known flaws, then a model ranks them and writes what to upgrade first." src="workflow.svg">
+</picture>
+
+[40 Self-Healing CI Agent](../40-self-healing-ci-agent) builds on this scanner.
+
 ---
 
 ## What it does
@@ -17,7 +24,7 @@ You pass in a list of Python packages with pinned versions and get back:
 
 ## How it works
 
-`parse_requirements()` extracts package names and pinned versions from requirements.txt text. For each package, it calls the OSV.dev `/v1/query` endpoint over standard HTTP (no API key, no rate limits on typical usage). Raw CVE records are passed to `gpt-4o-mini` via structured output, which classifies severity, ranks findings, and writes the risk summary as a typed `VulnerabilityReport`.
+`parse_requirements()` extracts package names and pinned versions from requirements.txt text. For each package, it calls the OSV.dev `/v1/query` endpoint over standard HTTP (no API key, no rate limits on typical usage). Raw CVE records are passed to `gpt-4.1-nano` via structured output, which classifies severity, ranks findings, and writes the risk summary as a typed `VulnerabilityReport`.
 
 The vulnerability data is live and real — OSV.dev is updated continuously from NVD, GitHub Advisory, and ecosystem-specific databases.
 
@@ -69,7 +76,8 @@ python examples/28-dependency-vuln-scanner/main.py
 ```
 28-dependency-vuln-scanner/
   src/schema.py      # Vulnerability, PackageRisk, VulnerabilityReport
-  src/workflow.py    # OSV.dev HTTP calls + LLM synthesis pass
+  src/workflow.py    # Parsing, lookups and the LLM synthesis pass
+  src/osv_client.py  # OSV.dev HTTP calls
   main.py            # Legacy stack and mixed stack sample inputs
   README.md
 ```

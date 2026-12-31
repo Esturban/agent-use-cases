@@ -4,6 +4,11 @@
 
 Non-executive directors often receive board packs hours before a meeting with no independent analysis. This agent reads the full pack and produces a pre-meeting briefing that ranks risks, names information gaps, and drafts probing questions — so a NED walks in prepared rather than reliant on management's framing.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A sample board pack is read by the model as an independent director, and its risks, gaps, decisions and questions are printed." src="workflow.svg">
+</picture>
+
 ---
 
 ## What it does
@@ -107,6 +112,7 @@ python examples/12-board-pack-reviewer/main.py
 12-board-pack-reviewer/
   src/schema.py      # DirectorBriefing, TopRisk, InformationGap, DecisionRequired Pydantic models
   src/workflow.py    # NED-framed system prompt and structured extraction call
+  demo.py            # Web page version of the example
   main.py            # Synthetic Nexus Retail Group PLC board pack and formatted output
   README.md
 ```

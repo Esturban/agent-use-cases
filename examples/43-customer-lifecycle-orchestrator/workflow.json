@@ -1,0 +1,191 @@
+{
+  "id": "43-customer-lifecycle-orchestrator",
+  "name": "Customer lifecycle orchestrator",
+  "purpose": "Advice or a draft message for one customer's current stage, and any stage change, for a customer team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample customer",
+      "lane": 0,
+      "source": "examples/43-customer-lifecycle-orchestrator/main.py:64"
+    },
+    {
+      "id": "add",
+      "type": "serviceTask",
+      "text": "Add the new signal to the record",
+      "lane": 1,
+      "source": "examples/43-customer-lifecycle-orchestrator/src/workflow.py:147"
+    },
+    {
+      "id": "stage",
+      "type": "exclusiveGateway",
+      "text": "Which stage is the customer in?",
+      "lane": 1,
+      "source": "examples/43-customer-lifecycle-orchestrator/src/workflow.py:151"
+    },
+    {
+      "id": "lead",
+      "type": "serviceTask",
+      "text": "Score the lead",
+      "lane": 2,
+      "source": "examples/43-customer-lifecycle-orchestrator/src/workflow.py:42"
+    },
+    {
+      "id": "onb",
+      "type": "serviceTask",
+      "text": "Check onboarding progress",
+      "lane": 2,
+      "source": "examples/43-customer-lifecycle-orchestrator/src/workflow.py:43"
+    },
+    {
+      "id": "health",
+      "type": "serviceTask",
+      "text": "Assess account health",
+      "lane": 2,
+      "source": "examples/43-customer-lifecycle-orchestrator/src/workflow.py:44"
+    },
+    {
+      "id": "churn",
+      "type": "serviceTask",
+      "text": "Draft a message to keep the customer",
+      "lane": 2,
+      "source": "examples/43-customer-lifecycle-orchestrator/src/workflow.py:45"
+    },
+    {
+      "id": "renew",
+      "type": "serviceTask",
+      "text": "Draft a renewal package",
+      "lane": 2,
+      "source": "examples/43-customer-lifecycle-orchestrator/src/workflow.py:46"
+    },
+    {
+      "id": "move",
+      "type": "serviceTask",
+      "text": "Decide whether the stage should change",
+      "lane": 2,
+      "source": "examples/43-customer-lifecycle-orchestrator/src/workflow.py:81"
+    },
+    {
+      "id": "update",
+      "type": "serviceTask",
+      "text": "Update the record, with any new stage",
+      "lane": 1,
+      "source": "examples/43-customer-lifecycle-orchestrator/src/workflow.py:158"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the result for this customer",
+      "lane": 1,
+      "source": "examples/43-customer-lifecycle-orchestrator/main.py:23"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "All results also printed as JSON",
+      "lane": 0,
+      "source": "examples/43-customer-lifecycle-orchestrator/main.py:145"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "add"
+    },
+    {
+      "from": "add",
+      "to": "stage"
+    },
+    {
+      "from": "stage",
+      "to": "lead",
+      "text": "Lead"
+    },
+    {
+      "from": "stage",
+      "to": "onb",
+      "text": "Onboarding"
+    },
+    {
+      "from": "stage",
+      "to": "health",
+      "text": "Healthy"
+    },
+    {
+      "from": "stage",
+      "to": "churn",
+      "text": "At risk"
+    },
+    {
+      "from": "stage",
+      "to": "renew",
+      "text": "Renewal"
+    },
+    {
+      "from": "lead",
+      "to": "move"
+    },
+    {
+      "from": "onb",
+      "to": "move"
+    },
+    {
+      "from": "health",
+      "to": "move"
+    },
+    {
+      "from": "churn",
+      "to": "move"
+    },
+    {
+      "from": "renew",
+      "to": "move"
+    },
+    {
+      "from": "move",
+      "to": "update"
+    },
+    {
+      "from": "update",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Three sample customer records in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

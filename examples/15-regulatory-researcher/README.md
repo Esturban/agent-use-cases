@@ -2,19 +2,26 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Esturban/agent-use-cases/blob/main/examples/15-regulatory-researcher/regulatory_researcher_workbook.ipynb)
 
-Compliance and legal teams spend hours reading regulations to find every obligation, deadline, and penalty that applies to their firm. This agent reads a regulatory document and extracts all of that into a structured, auditable summary — where every finding must cite the exact article it came from.
+Compliance and legal teams spend hours reading regulations to find every obligation, deadline, and penalty that applies to their firm. This agent reads a regulatory document and extracts all of that into a structured, auditable summary — where every obligation and penalty must cite the exact article it came from.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A sample regulation is read by the model, which returns obligations, deadlines, penalties and likely gaps that are printed." src="workflow.svg">
+</picture>
+
+[39 Regulatory Change Tracker](../39-regulatory-change-tracker) builds on patterns from this example.
 
 ---
 
 ## What it does
 
-You paste in the text of a regulation. The agent reads it and returns a structured compliance summary covering all obligations (who must do what, and whether it is ongoing), all deadlines with their article references, all financial penalties and their triggers, and a list of high-priority gaps firms commonly miss. Nothing appears in the output unless the agent can point to a specific article in the provided text.
+You paste in the text of a regulation. The agent reads it and returns a structured compliance summary covering all obligations (who must do what, and whether it is ongoing), all deadlines with their article references, all financial penalties and their triggers, and a list of high-priority gaps firms commonly miss. Obligations and penalties are to be left out unless the agent can point to a specific article; the gaps list carries no reference.
 
 ---
 
 ## How it works
 
-The agent is given a strict rule in its instructions: every obligation and every penalty must include the exact article reference, such as "Article 32(1)(a)". If the model cannot identify a specific article for a finding, it must leave it out rather than include an unsourced claim. This makes every line of output traceable back to the original document, so compliance staff can act on it without re-reading the source to verify.
+The agent is given a strict rule in its instructions: every obligation and every penalty must include the exact article reference, such as "Article 32(1)(a)". If the model cannot identify a specific article for a finding, it must leave it out rather than include an unsourced claim. This lets compliance staff trace each obligation and penalty back to the original document by its article reference.
 
 ---
 
@@ -82,6 +89,7 @@ python examples/15-regulatory-researcher/main.py
 15-regulatory-researcher/
   src/schema.py      # Pydantic models: RegulatoryObligation, RegulatoryPenalty, ComplianceSummary
   src/workflow.py    # Calls the model with citation-enforcement instructions and returns a ComplianceSummary
+  src/prompts.py     # The extraction and citation rules
   main.py            # Runs the agent on a fictional DMCR 2024 excerpt and prints the results
   README.md
 ```

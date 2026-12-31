@@ -1,0 +1,164 @@
+{
+  "id": "90-approval-gate-pattern",
+  "name": "Approval gate pattern",
+  "purpose": "A record for an auditor of what was approved, edited or rejected before a risky action, using scripted decisions.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the three steps in order"
+    },
+    {
+      "name": "interrupt and Command",
+      "for": "Pause the run and resume it with the decision"
+    },
+    {
+      "name": "InMemorySaver",
+      "for": "Holds the paused run in memory"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Human reviewer"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample event",
+      "lane": 0,
+      "source": "examples/90-approval-gate-pattern/main.py:58"
+    },
+    {
+      "id": "draft",
+      "type": "serviceTask",
+      "text": "Draft the proposed action from the event",
+      "lane": 2,
+      "source": "examples/90-approval-gate-pattern/src/workflow.py:51"
+    },
+    {
+      "id": "pause",
+      "type": "serviceTask",
+      "text": "Pause and show the proposal",
+      "lane": 1,
+      "source": "examples/90-approval-gate-pattern/src/workflow.py:59"
+    },
+    {
+      "id": "decide",
+      "type": "userTask",
+      "text": "Approve, edit or reject (scripted here)",
+      "lane": 3,
+      "source": "examples/90-approval-gate-pattern/main.py:69"
+    },
+    {
+      "id": "which",
+      "type": "exclusiveGateway",
+      "text": "Which decision?",
+      "lane": 1,
+      "source": "examples/90-approval-gate-pattern/src/workflow.py:68"
+    },
+    {
+      "id": "ok",
+      "type": "serviceTask",
+      "text": "Record as executed, as proposed",
+      "lane": 1,
+      "source": "examples/90-approval-gate-pattern/src/workflow.py:81"
+    },
+    {
+      "id": "edit",
+      "type": "serviceTask",
+      "text": "Record as executed, with any edits",
+      "lane": 1,
+      "source": "examples/90-approval-gate-pattern/src/workflow.py:79"
+    },
+    {
+      "id": "no",
+      "type": "serviceTask",
+      "text": "Record as rejected, not executed",
+      "lane": 1,
+      "source": "examples/90-approval-gate-pattern/src/workflow.py:69"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Decision printed for this event",
+      "lane": 0,
+      "source": "examples/90-approval-gate-pattern/main.py:86"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "draft"
+    },
+    {
+      "from": "draft",
+      "to": "pause"
+    },
+    {
+      "from": "pause",
+      "to": "decide"
+    },
+    {
+      "from": "decide",
+      "to": "which"
+    },
+    {
+      "from": "which",
+      "to": "ok",
+      "text": "Approve"
+    },
+    {
+      "from": "which",
+      "to": "edit",
+      "text": "Edit"
+    },
+    {
+      "from": "which",
+      "to": "no",
+      "text": "Reject"
+    },
+    {
+      "from": "ok",
+      "to": "end"
+    },
+    {
+      "from": "edit",
+      "to": "end"
+    },
+    {
+      "from": "no",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample events and decisions held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "91-security-operations-supervisor copies this gate",
+    "97-ledger-integrity-supervisor copies this gate"
+  ],
+  "read": "code"
+}

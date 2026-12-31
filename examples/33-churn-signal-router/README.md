@@ -2,6 +2,13 @@
 
 NPS classifier router that segments survey responses and drafts personalised follow-ups per retention tier.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A model sorts each survey answer into a group and drafts a reply, five at a time, then the script counts the groups and prints everything." src="workflow.svg">
+</picture>
+
+[43 Customer Lifecycle Orchestrator](../43-customer-lifecycle-orchestrator) lists this example as a prerequisite.
+
 ## What it does
 
 Takes a batch of NPS survey responses (score 0–10 + comment) and routes each one to a segment — `escalate` (at-risk detractors), `retain` (promoters), or `neutral` (passives) — then drafts a personalised follow-up message per segment. Routing uses both the numeric score and the comment sentiment, so a score of 5 with a positive comment can be classified as neutral.

@@ -1,0 +1,90 @@
+{
+  "id": "16-mgmt-consulting",
+  "name": "Cost optimization consultant",
+  "purpose": "A cost-saving report sorted by effort and payoff for one sample company, for its executives.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "with_structured_output",
+      "for": "Makes the model answer in that shape"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    },
+    {
+      "name": "load_dotenv",
+      "for": "Loads the API key from .env"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with one sample company profile",
+      "lane": 0,
+      "source": "examples/16-mgmt-consulting/main.py:60"
+    },
+    {
+      "id": "call",
+      "type": "serviceTask",
+      "text": "Find waste; sort fixes by effort and payoff",
+      "lane": 2,
+      "source": "examples/16-mgmt-consulting/src/workflow.py:18"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the report",
+      "lane": 1,
+      "source": "examples/16-mgmt-consulting/main.py:63"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Report ready to read",
+      "lane": 0,
+      "source": "examples/16-mgmt-consulting/main.py:89"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "call"
+    },
+    {
+      "from": "call",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "A sample company profile held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

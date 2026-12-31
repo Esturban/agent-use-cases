@@ -1,0 +1,112 @@
+{
+  "id": "10-due-diligence",
+  "name": "Commercial due diligence",
+  "purpose": "A scored risk register and a go or no-go view, from company documents, for a deal committee.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start it with the document texts",
+      "lane": 0,
+      "source": "examples/10-due-diligence/main.py:86"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Another document to read?",
+      "lane": 1,
+      "source": "examples/10-due-diligence/src/workflow.py:19"
+    },
+    {
+      "id": "read",
+      "type": "serviceTask",
+      "text": "Pull facts and red flags from one document",
+      "lane": 2,
+      "source": "examples/10-due-diligence/src/agents.py:11"
+    },
+    {
+      "id": "merge",
+      "type": "serviceTask",
+      "text": "Merge all findings into one risk register",
+      "lane": 2,
+      "source": "examples/10-due-diligence/src/agents.py:33"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the report on screen",
+      "lane": 1,
+      "source": "examples/10-due-diligence/main.py:92"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Report ready for the committee",
+      "lane": 0,
+      "source": "examples/10-due-diligence/main.py:113"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "read",
+      "text": "Yes"
+    },
+    {
+      "from": "read",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "merge",
+      "text": "No"
+    },
+    {
+      "from": "merge",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample document texts held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "38-deal-room-analyst lists it as a prerequisite"
+  ],
+  "read": "code"
+}

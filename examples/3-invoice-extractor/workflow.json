@@ -1,0 +1,114 @@
+{
+  "id": "3-invoice-extractor",
+  "name": "Invoice extractor",
+  "purpose": "Vendor, date, line items and totals pulled from invoice text, for someone who would otherwise retype them.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "with_structured_output",
+      "for": "Makes the model answer in that shape"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    },
+    {
+      "name": "load_dotenv",
+      "for": "Loads the API key from .env"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample invoice",
+      "lane": 0,
+      "source": "examples/3-invoice-extractor/main.py:73"
+    },
+    {
+      "id": "read",
+      "type": "serviceTask",
+      "text": "Pull out the invoice fields",
+      "lane": 2,
+      "source": "examples/3-invoice-extractor/main.py:74"
+    },
+    {
+      "id": "check",
+      "type": "exclusiveGateway",
+      "text": "Is the total above zero?",
+      "lane": 1,
+      "source": "examples/3-invoice-extractor/src/schema.py:25"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the fields and line items",
+      "lane": 1,
+      "source": "examples/3-invoice-extractor/main.py:75"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Invoice printed",
+      "lane": 0,
+      "source": "examples/3-invoice-extractor/main.py:75"
+    },
+    {
+      "id": "stop",
+      "type": "endEvent",
+      "text": "Run stops with a validation error",
+      "lane": 0,
+      "source": "examples/3-invoice-extractor/src/schema.py:26"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "read"
+    },
+    {
+      "from": "read",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "show",
+      "text": "Yes"
+    },
+    {
+      "from": "check",
+      "to": "stop",
+      "text": "No"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample invoices held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

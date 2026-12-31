@@ -1,0 +1,92 @@
+{
+  "id": "17-corporate-finance",
+  "name": "Fundraising readiness advisor",
+  "purpose": "A readiness report across five areas with the actions to fix first, for a company about to raise money.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "with_structured_output",
+      "for": "Makes the model answer in that shape"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    },
+    {
+      "name": "load_dotenv",
+      "for": "Loads the API key from .env"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with one sample company brief",
+      "lane": 0,
+      "source": "examples/17-corporate-finance/main.py:56"
+    },
+    {
+      "id": "call",
+      "type": "serviceTask",
+      "text": "Score five areas and list what to fix",
+      "lane": 2,
+      "source": "examples/17-corporate-finance/src/workflow.py:18"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print scores, blockers and actions",
+      "lane": 1,
+      "source": "examples/17-corporate-finance/main.py:61"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Readiness report ready",
+      "lane": 0,
+      "source": "examples/17-corporate-finance/main.py:89"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "call"
+    },
+    {
+      "from": "call",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "A sample company brief held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "18-fundraising-agent reuses its sample company brief"
+  ],
+  "read": "code"
+}

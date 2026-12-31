@@ -1,0 +1,105 @@
+{
+  "id": "45-ap-invoice-processor",
+  "name": "Supplier invoice processor",
+  "purpose": "A match result and approval level for a supplier invoice, for an accounts payable team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangChain ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample invoice",
+      "lane": 0,
+      "source": "examples/45-ap-invoice-processor/main.py:98"
+    },
+    {
+      "id": "read",
+      "type": "serviceTask",
+      "text": "Read the invoice details from the text",
+      "lane": 2,
+      "source": "examples/45-ap-invoice-processor/src/workflow.py:39"
+    },
+    {
+      "id": "look",
+      "type": "serviceTask",
+      "text": "Look up order and receipt (sample data)",
+      "lane": 1,
+      "source": "examples/45-ap-invoice-processor/src/workflow.py:42"
+    },
+    {
+      "id": "match",
+      "type": "serviceTask",
+      "text": "Compare all three and pick approval level",
+      "lane": 2,
+      "source": "examples/45-ap-invoice-processor/src/workflow.py:52"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the differences and approval level",
+      "lane": 1,
+      "source": "examples/45-ap-invoice-processor/main.py:100"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Result printed for this invoice",
+      "lane": 0,
+      "source": "examples/45-ap-invoice-processor/main.py:93"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "read"
+    },
+    {
+      "from": "read",
+      "to": "look"
+    },
+    {
+      "from": "look",
+      "to": "match"
+    },
+    {
+      "from": "match",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample orders and receipts in src/tools.py",
+    "Four sample invoices in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

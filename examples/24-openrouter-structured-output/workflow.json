@@ -1,0 +1,86 @@
+{
+  "id": "24-openrouter-structured-output",
+  "name": "OpenRouter structured output",
+  "purpose": "An urgency, category, summary and next step for each email, for a support or operations team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "OpenRouter",
+      "for": "API that routes calls to the model"
+    },
+    {
+      "name": "openai/gpt-4.1-nano",
+      "for": "The model, reached through OpenRouter"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample email",
+      "lane": 0,
+      "source": "examples/24-openrouter-structured-output/main.py:50"
+    },
+    {
+      "id": "sort",
+      "type": "serviceTask",
+      "text": "Rate urgency and type, suggest an action",
+      "lane": 2,
+      "source": "examples/24-openrouter-structured-output/src/workflow.py:32"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print one table row, long text cut short",
+      "lane": 1,
+      "source": "examples/24-openrouter-structured-output/main.py:52"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Email sorted and printed",
+      "lane": 0,
+      "source": "examples/24-openrouter-structured-output/main.py:57"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "sort"
+    },
+    {
+      "from": "sort",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenRouter API",
+    "Sample emails held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenRouter API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

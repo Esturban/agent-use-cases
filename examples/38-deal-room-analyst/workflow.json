@@ -1,0 +1,177 @@
+{
+  "id": "38-deal-room-analyst",
+  "name": "Deal room analyst",
+  "purpose": "A board memo saying proceed, pause or reject on a deal, or a stop notice when a stage is unsure, for a board.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample deal",
+      "lane": 0,
+      "source": "examples/38-deal-room-analyst/main.py:54"
+    },
+    {
+      "id": "contract",
+      "type": "serviceTask",
+      "text": "Review the contract",
+      "lane": 2,
+      "source": "examples/38-deal-room-analyst/src/workflow.py:36"
+    },
+    {
+      "id": "g1",
+      "type": "exclusiveGateway",
+      "text": "Contract confidence at least 0.6?",
+      "lane": 1,
+      "source": "examples/38-deal-room-analyst/src/workflow.py:80"
+    },
+    {
+      "id": "dd",
+      "type": "serviceTask",
+      "text": "Check the diligence documents",
+      "lane": 2,
+      "source": "examples/38-deal-room-analyst/src/workflow.py:45"
+    },
+    {
+      "id": "g2",
+      "type": "exclusiveGateway",
+      "text": "Diligence confidence at least 0.6?",
+      "lane": 1,
+      "source": "examples/38-deal-room-analyst/src/workflow.py:95"
+    },
+    {
+      "id": "fin",
+      "type": "serviceTask",
+      "text": "Project three years of figures",
+      "lane": 2,
+      "source": "examples/38-deal-room-analyst/src/workflow.py:54"
+    },
+    {
+      "id": "g3",
+      "type": "exclusiveGateway",
+      "text": "Forecast confidence at least 0.6?",
+      "lane": 1,
+      "source": "examples/38-deal-room-analyst/src/workflow.py:111"
+    },
+    {
+      "id": "memo",
+      "type": "serviceTask",
+      "text": "Write the board memo",
+      "lane": 2,
+      "source": "examples/38-deal-room-analyst/src/workflow.py:74"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the recommendation and risks",
+      "lane": 1,
+      "source": "examples/38-deal-room-analyst/main.py:65"
+    },
+    {
+      "id": "halt",
+      "type": "serviceTask",
+      "text": "Print which stage stopped the run",
+      "lane": 1,
+      "source": "examples/38-deal-room-analyst/main.py:61"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Result printed for this deal",
+      "lane": 0,
+      "source": "examples/38-deal-room-analyst/main.py:75"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "contract"
+    },
+    {
+      "from": "contract",
+      "to": "g1"
+    },
+    {
+      "from": "g1",
+      "to": "dd",
+      "text": "Yes"
+    },
+    {
+      "from": "g1",
+      "to": "halt",
+      "text": "No"
+    },
+    {
+      "from": "dd",
+      "to": "g2"
+    },
+    {
+      "from": "g2",
+      "to": "fin",
+      "text": "Yes"
+    },
+    {
+      "from": "g2",
+      "to": "halt",
+      "text": "No"
+    },
+    {
+      "from": "fin",
+      "to": "g3"
+    },
+    {
+      "from": "g3",
+      "to": "memo",
+      "text": "Yes"
+    },
+    {
+      "from": "g3",
+      "to": "halt",
+      "text": "No"
+    },
+    {
+      "from": "memo",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    },
+    {
+      "from": "halt",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Two sample deals held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

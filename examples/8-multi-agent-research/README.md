@@ -4,6 +4,11 @@
 
 Turn any research topic into a polished executive brief — automatically. Useful for analysts, product teams, or anyone who needs to brief stakeholders quickly without spending hours summarizing sources.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="One model turns a topic into a question, lists what it knows about it, then writes a short brief that the script prints." src="workflow.svg">
+</picture>
+
 ---
 
 ## What it does
@@ -14,7 +19,7 @@ You provide a topic. A supervisor agent sharpens it into a focused research ques
 
 ## How it works
 
-Three agents run in sequence, each with a single responsibility. The supervisor reformulates the raw topic into a precise question. The researcher answers that question by producing typed findings — facts, trends, and gaps — in a fixed format. The writer receives only those findings and produces the final brief, also in a fixed format. Neither the researcher nor the writer needs to know what the other does; the typed outputs at each step act as clean handoff contracts between them.
+Three agents run in sequence, each with a single responsibility. The supervisor reformulates the raw topic into a precise question. The researcher answers that question by producing typed findings — facts, trends, and gaps — in a fixed format. The writer receives the question and those findings and produces the final brief, also in a fixed format. Neither the researcher nor the writer needs to know what the other does; the typed outputs at each step act as clean handoff contracts between them.
 
 ---
 
@@ -84,6 +89,8 @@ python examples/8-multi-agent-research/main.py
 8-multi-agent-research/
   src/schema.py      # ResearchFindings and WrittenBrief Pydantic models
   src/workflow.py    # Three-agent chain: supervisor, researcher, writer
+  src/agents.py      # Builds the three model chains
+  src/prompts.py     # Instructions for the three roles
   main.py            # Runs the pipeline on a sample topic and prints results
   README.md
 ```

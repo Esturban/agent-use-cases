@@ -1,0 +1,127 @@
+{
+  "id": "28-dependency-vuln-scanner",
+  "name": "Dependency vulnerability scanner",
+  "purpose": "A ranked list of known flaws in Python packages and what to upgrade first, for a developer.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "OSV.dev",
+      "for": "API that lists known package flaws"
+    },
+    {
+      "name": "urllib",
+      "for": "Calls the OSV.dev API"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "OSV.dev",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample package list",
+      "lane": 0,
+      "source": "examples/28-dependency-vuln-scanner/main.py:26"
+    },
+    {
+      "id": "parse",
+      "type": "serviceTask",
+      "text": "Read package names and versions",
+      "lane": 1,
+      "source": "examples/28-dependency-vuln-scanner/src/workflow.py:35"
+    },
+    {
+      "id": "look",
+      "type": "serviceTask",
+      "text": "Look up known flaws for each package",
+      "lane": 2,
+      "source": "examples/28-dependency-vuln-scanner/src/osv_client.py:22"
+    },
+    {
+      "id": "keep",
+      "type": "serviceTask",
+      "text": "Keep the packages that have flaws",
+      "lane": 1,
+      "source": "examples/28-dependency-vuln-scanner/src/workflow.py:60"
+    },
+    {
+      "id": "rank",
+      "type": "serviceTask",
+      "text": "Rank the flaws and write a summary",
+      "lane": 3,
+      "source": "examples/28-dependency-vuln-scanner/src/workflow.py:81"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the counts, findings and summary",
+      "lane": 1,
+      "source": "examples/28-dependency-vuln-scanner/main.py:35"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Risk report ready to read",
+      "lane": 0,
+      "source": "examples/28-dependency-vuln-scanner/main.py:49"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "parse"
+    },
+    {
+      "from": "parse",
+      "to": "look"
+    },
+    {
+      "from": "look",
+      "to": "keep"
+    },
+    {
+      "from": "keep",
+      "to": "rank"
+    },
+    {
+      "from": "rank",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OSV.dev API",
+    "OpenAI API",
+    "Sample package lists held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "40-self-healing-ci-agent builds on it"
+  ],
+  "read": "code"
+}

@@ -1,0 +1,92 @@
+{
+  "id": "7-rfp-parser",
+  "name": "RFP parser",
+  "purpose": "Deadlines, requirements and scoring rules pulled from a request for proposals, for a bidding team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "with_structured_output",
+      "for": "Makes the model answer in that shape"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    },
+    {
+      "name": "load_dotenv",
+      "for": "Loads the API key from .env"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with one sample request for proposals",
+      "lane": 0,
+      "source": "examples/7-rfp-parser/main.py:68"
+    },
+    {
+      "id": "call",
+      "type": "serviceTask",
+      "text": "Pull out deadlines, requirements and scoring",
+      "lane": 2,
+      "source": "examples/7-rfp-parser/src/workflow.py:35"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the extracted fields",
+      "lane": 1,
+      "source": "examples/7-rfp-parser/main.py:70"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Summary ready to read",
+      "lane": 0,
+      "source": "examples/7-rfp-parser/main.py:90"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "call"
+    },
+    {
+      "from": "call",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "A sample request for proposals held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "39-regulatory-change-tracker says it builds on its patterns"
+  ],
+  "read": "code"
+}

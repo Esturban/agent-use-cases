@@ -1,0 +1,130 @@
+{
+  "id": "35-board-memo-synthesizer",
+  "name": "Board memo synthesizer",
+  "purpose": "A board memo with a proceed, pause or reject position from bull, bear and risk views, for a board.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ThreadPoolExecutor",
+      "for": "Runs model calls at once"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a sample deal and three reports",
+      "lane": 0,
+      "source": "examples/35-board-memo-synthesizer/main.py:35"
+    },
+    {
+      "id": "bull",
+      "type": "serviceTask",
+      "text": "Argue the upside case",
+      "lane": 2,
+      "source": "examples/35-board-memo-synthesizer/src/agents.py:29"
+    },
+    {
+      "id": "bear",
+      "type": "serviceTask",
+      "text": "Argue the downside case",
+      "lane": 2,
+      "source": "examples/35-board-memo-synthesizer/src/agents.py:33"
+    },
+    {
+      "id": "risk",
+      "type": "serviceTask",
+      "text": "Assess the risks",
+      "lane": 2,
+      "source": "examples/35-board-memo-synthesizer/src/agents.py:37"
+    },
+    {
+      "id": "memo",
+      "type": "serviceTask",
+      "text": "Combine into a memo with a position",
+      "lane": 2,
+      "source": "examples/35-board-memo-synthesizer/src/agents.py:52"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the position, summary and cases",
+      "lane": 1,
+      "source": "examples/35-board-memo-synthesizer/main.py:37"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Board memo ready to read",
+      "lane": 0,
+      "source": "examples/35-board-memo-synthesizer/main.py:51"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "bull"
+    },
+    {
+      "from": "start",
+      "to": "bear"
+    },
+    {
+      "from": "start",
+      "to": "risk"
+    },
+    {
+      "from": "bull",
+      "to": "memo"
+    },
+    {
+      "from": "bear",
+      "to": "memo"
+    },
+    {
+      "from": "risk",
+      "to": "memo"
+    },
+    {
+      "from": "memo",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample reports held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "38-deal-room-analyst lists it as a prerequisite",
+    "42-adaptive-investor-outreach builds on it"
+  ],
+  "read": "code"
+}

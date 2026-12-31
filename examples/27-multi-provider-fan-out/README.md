@@ -1,6 +1,13 @@
 # 27 — Multi-Provider Fan-Out
 
-Same question, three models, one answer. It sends your strategic topic to GPT-4o-mini, Mistral, and Llama in parallel through OpenRouter, then synthesises where they agree, where they diverge, and what the consolidated recommendation is.
+Same question, three models, one answer. It sends your strategic topic to GPT-4.1-nano, Mistral, and Llama in parallel through OpenRouter, then synthesises where they agree, where they diverge, and what the consolidated recommendation is.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Three models answer the same strategy question at once, a fourth call notes where they agree and differ, and the script prints the result." src="workflow.svg">
+</picture>
+
+[42 Adaptive Investor Outreach](../42-adaptive-investor-outreach) mirrors this fan-out pattern.
 
 ---
 
@@ -32,7 +39,7 @@ Topic: Should a mid-market B2B SaaS company prioritise EMEA expansion or double 
 
 Models queried (3):
 
-  [openai/gpt-4o-mini] confidence=high
+  [openai/gpt-4.1-nano] confidence=high
   Recommendation: Double down on the US market first — capture a dominant position before spreading resources thin across unfamiliar regulatory environments.
   Risks: Slower total addressable market growth | Competitor moves into EMEA unchallenged | Over-reliance on a single geography
   Opportunities: Faster sales cycles | Existing customer expansion revenue | Stronger brand recognition to anchor future EMEA entry
@@ -53,7 +60,7 @@ Points of agreement:
   + Phased geographic expansion reduces execution risk
 
 Points of disagreement:
-  ! Mistral sees near-term EMEA opportunity; GPT-4o-mini and Llama favour a longer US consolidation phase
+  ! Mistral sees near-term EMEA opportunity; GPT-4.1-nano and Llama favour a longer US consolidation phase
   ! Models differ on the revenue threshold that should trigger international expansion
 
 Consolidated recommendation:
@@ -77,6 +84,8 @@ python examples/27-multi-provider-fan-out/main.py
 27-multi-provider-fan-out/
   src/schema.py      # StrategicOpinion, ModelConsensus
   src/workflow.py    # ThreadPoolExecutor fan-out + synthesis pass
+  src/providers.py   # The model list and both kinds of call
+  src/prompts.py     # Instructions for both kinds of call
   main.py            # 2 strategic topics
   README.md
 ```

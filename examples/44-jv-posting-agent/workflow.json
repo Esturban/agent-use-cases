@@ -1,0 +1,123 @@
+{
+  "id": "44-jv-posting-agent",
+  "name": "Journal posting agent",
+  "purpose": "A draft double-entry journal posting, marked approved or rejected by a balance check, for a finance team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangChain ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample event",
+      "lane": 0,
+      "source": "examples/44-jv-posting-agent/main.py:50"
+    },
+    {
+      "id": "draft",
+      "type": "serviceTask",
+      "text": "Draft the journal lines",
+      "lane": 2,
+      "source": "examples/44-jv-posting-agent/src/workflow.py:21"
+    },
+    {
+      "id": "bal",
+      "type": "exclusiveGateway",
+      "text": "Do debits equal credits, within 0.01?",
+      "lane": 1,
+      "source": "examples/44-jv-posting-agent/src/workflow.py:30"
+    },
+    {
+      "id": "ok",
+      "type": "serviceTask",
+      "text": "Mark the posting approved",
+      "lane": 1,
+      "source": "examples/44-jv-posting-agent/src/workflow.py:36"
+    },
+    {
+      "id": "no",
+      "type": "serviceTask",
+      "text": "Mark it rejected and say why",
+      "lane": 1,
+      "source": "examples/44-jv-posting-agent/src/workflow.py:40"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the posting and totals",
+      "lane": 1,
+      "source": "examples/44-jv-posting-agent/main.py:52"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Result printed for this event",
+      "lane": 0,
+      "source": "examples/44-jv-posting-agent/main.py:66"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "draft"
+    },
+    {
+      "from": "draft",
+      "to": "bal"
+    },
+    {
+      "from": "bal",
+      "to": "ok",
+      "text": "Yes"
+    },
+    {
+      "from": "bal",
+      "to": "no",
+      "text": "No"
+    },
+    {
+      "from": "ok",
+      "to": "show"
+    },
+    {
+      "from": "no",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Four sample business events in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "97-ledger-integrity-supervisor adapts its balance check"
+  ],
+  "read": "code"
+}

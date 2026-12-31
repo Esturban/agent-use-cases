@@ -1,0 +1,92 @@
+{
+  "id": "13-ma-screener",
+  "name": "Acquisition target screener",
+  "purpose": "A scored shortlist of acquisition targets and the names screened out, for a deal team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "with_structured_output",
+      "for": "Makes the model answer in that shape"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    },
+    {
+      "name": "load_dotenv",
+      "for": "Loads the API key from .env"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a sample brief and five targets",
+      "lane": 0,
+      "source": "examples/13-ma-screener/main.py:54"
+    },
+    {
+      "id": "call",
+      "type": "serviceTask",
+      "text": "Score, filter and rank the targets",
+      "lane": 2,
+      "source": "examples/13-ma-screener/src/workflow.py:42"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the shortlist and screened-out names",
+      "lane": 1,
+      "source": "examples/13-ma-screener/main.py:56"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Shortlist ready",
+      "lane": 0,
+      "source": "examples/13-ma-screener/main.py:76"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "call"
+    },
+    {
+      "from": "call",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "A sample brief and target list held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "38-deal-room-analyst lists it as a prerequisite"
+  ],
+  "read": "code"
+}

@@ -2,6 +2,11 @@
 
 Point it at any public company ticker and it fetches the latest 10-K directly from SEC EDGAR (no API key), extracts ESG disclosures, maps them to CSRD reporting categories, and scores the company's disclosure completeness.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The script fetches a company&#x27;s latest annual report from SEC EDGAR, cuts out likely passages, and a model maps and scores the disclosures." src="workflow.svg">
+</picture>
+
 ---
 
 ## What it does
@@ -19,7 +24,7 @@ You pass in a stock ticker and get back:
 
 ## How it works
 
-`_search_cik()` resolves the ticker to a CIK via EDGAR's company tickers endpoint. `_latest_10k()` pulls the most recent 10-K accession number from the submissions API. `_fetch_filing_text()` downloads the primary HTML document and strips tags. `_extract_esg_sections()` scans for ESG-relevant markers (climate, governance, human capital, etc.) to keep the context window focused. The extracted text goes to `gpt-4o-mini` via structured output, which maps each disclosure to a CSRD category and scores completeness.
+`search_cik()` resolves the ticker to a CIK via EDGAR's company tickers endpoint. `latest_10k()` pulls the most recent 10-K accession number from the submissions API. `fetch_filing_text()` downloads the primary HTML document and strips tags. `extract_esg_sections()` scans for ESG-relevant markers (climate, governance, human capital, etc.) to keep the context window focused. The extracted text goes to `gpt-4.1-nano` via structured output, which maps each disclosure to a CSRD category and scores completeness.
 
 All EDGAR endpoints are public and require no authentication — only a valid User-Agent header.
 
@@ -74,7 +79,8 @@ python examples/29-sec-esg-extractor/main.py
 ```
 29-sec-esg-extractor/
   src/schema.py      # ESGDisclosure, ESGReport with CSRD category mapping
-  src/workflow.py    # SEC EDGAR fetch + section extraction + LLM analysis
+  src/workflow.py    # Runs the steps and the LLM analysis
+  src/sec_client.py  # SEC EDGAR fetch + section extraction
   main.py            # Microsoft and Chevron as contrasting examples
   README.md
 ```

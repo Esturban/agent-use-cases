@@ -1,0 +1,146 @@
+{
+  "id": "19-financial-modeller",
+  "name": "Financial model builder",
+  "purpose": "A three year profit and cash forecast with a viable or not viable verdict, from a plain description of a business.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample business",
+      "lane": 0,
+      "source": "examples/19-financial-modeller/main.py:26"
+    },
+    {
+      "id": "read",
+      "type": "serviceTask",
+      "text": "Read the money assumptions from the brief",
+      "lane": 2,
+      "source": "examples/19-financial-modeller/src/agents.py:12"
+    },
+    {
+      "id": "calc",
+      "type": "serviceTask",
+      "text": "Work out three years of figures",
+      "lane": 1,
+      "source": "examples/19-financial-modeller/src/calculator.py:10"
+    },
+    {
+      "id": "dscr",
+      "type": "serviceTask",
+      "text": "Work out debt cover, if there is debt",
+      "lane": 1,
+      "source": "examples/19-financial-modeller/src/calculator.py:37"
+    },
+    {
+      "id": "q",
+      "type": "exclusiveGateway",
+      "text": "Year 3 profit and year 2 cash positive?",
+      "lane": 1,
+      "source": "examples/19-financial-modeller/src/calculator.py:40"
+    },
+    {
+      "id": "yes",
+      "type": "serviceTask",
+      "text": "Mark it viable",
+      "lane": 1,
+      "source": "examples/19-financial-modeller/src/calculator.py:55"
+    },
+    {
+      "id": "no",
+      "type": "serviceTask",
+      "text": "Mark it not viable and list concerns",
+      "lane": 1,
+      "source": "examples/19-financial-modeller/src/calculator.py:55"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the verdict and yearly figures",
+      "lane": 1,
+      "source": "examples/19-financial-modeller/main.py:31"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Forecast ready to read",
+      "lane": 0,
+      "source": "examples/19-financial-modeller/main.py:37"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "read"
+    },
+    {
+      "from": "read",
+      "to": "calc"
+    },
+    {
+      "from": "calc",
+      "to": "dscr"
+    },
+    {
+      "from": "dscr",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "yes",
+      "text": "Yes"
+    },
+    {
+      "from": "q",
+      "to": "no",
+      "text": "No"
+    },
+    {
+      "from": "yes",
+      "to": "show"
+    },
+    {
+      "from": "no",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample business briefs held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "38-deal-room-analyst lists it as a prerequisite",
+    "42-adaptive-investor-outreach builds on it"
+  ],
+  "read": "code"
+}

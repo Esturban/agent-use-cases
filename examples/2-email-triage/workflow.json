@@ -1,0 +1,90 @@
+{
+  "id": "2-email-triage",
+  "name": "Email triage",
+  "purpose": "An urgency, category and summary for each sample email, for the person sorting an inbox.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "with_structured_output",
+      "for": "Makes the model answer in that shape"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    },
+    {
+      "name": "load_dotenv",
+      "for": "Loads the API key from .env"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample email",
+      "lane": 0,
+      "source": "examples/2-email-triage/main.py:61"
+    },
+    {
+      "id": "call",
+      "type": "serviceTask",
+      "text": "Label and summarise the email",
+      "lane": 2,
+      "source": "examples/2-email-triage/main.py:62"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print urgency, category and summary",
+      "lane": 1,
+      "source": "examples/2-email-triage/main.py:63"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Email labelled",
+      "lane": 0,
+      "source": "examples/2-email-triage/main.py:63"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "call"
+    },
+    {
+      "from": "call",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample emails held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
