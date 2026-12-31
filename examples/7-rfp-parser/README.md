@@ -4,6 +4,13 @@
 
 Procurement teams and vendors waste hours reading dense government RFPs to find deadlines, mandatory requirements, and evaluation weights buried in pages of legal prose. This example automates that work — paste in the document, get back a clean, structured summary ready for a bid/no-bid decision.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A sample request for proposals is read by the model in one pass, and its deadlines, requirements and scoring rules are printed." src="workflow.svg">
+</picture>
+
+[39 Regulatory Change Tracker](../39-regulatory-change-tracker) builds on patterns from this example.
+
 ---
 
 ## What it does
