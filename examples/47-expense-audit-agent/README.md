@@ -2,6 +2,11 @@
 
 Audits employee expense reports against a configurable T&E policy. Policy limits live in a `POLICY` dict in `tools.py` — not hardcoded in any prompt — and the LLM evaluates each expense line against the injected policy context to produce typed `PolicyViolation` objects. Approval routing is fully deterministic.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A model finds policy breaches in an expense report, then fixed rules set the approval level from those breaches and the total." src="workflow.svg">
+</picture>
+
 ## Business Problem
 
 Finance teams manually review hundreds of expense reports each month, checking every line against category limits, receipt requirements, and travel-class rules. Errors are common, inconsistent enforcement erodes policy trust, and high-value reports queue for days waiting for a human reviewer. This agent standardises and accelerates that review cycle.
@@ -15,7 +20,7 @@ Finance teams manually review hundreds of expense reports each month, checking e
 1. `tools.py` defines `POLICY` and two helper functions: `get_meal_limit(city)` and `get_accommodation_limit(city)`.
 2. `workflow.py` builds a per-line context block pairing each `ExpenseLine` with its applicable limits, then invokes `gpt-4.1-nano` with structured output targeting `AuditResult`.
 3. The LLM produces `PolicyViolation` objects with rule IDs and severity (`info` / `warn` / `block`).
-4. Approval tier routing is deterministic post-LLM: no violations → `auto_approve`; info/warn only → `line_manager`; any block + total \< \$5 000 → `finance_director`; block + total ≥ \$5 000 or missing receipt above threshold → `rejected`.
+4. Approval tier routing is deterministic post-LLM: no violations → `auto_approve`; info/warn only → `line_manager`; any block + total \< \$5 000 → `finance_director`; otherwise (block + total ≥ \$5 000, or a missing receipt above threshold with no block) → `rejected`.
 
 ## File Structure
 
