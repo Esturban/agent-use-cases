@@ -2,6 +2,10 @@
 
 Multi-agent onboarding coordinator that fans out IT, HR, and Facilities tasks in parallel.
 
+![For each new hire, IT, HR and Facilities task lists are written at the same time, then merged into one plan.](workflow.svg)
+
+Example [43 Customer Lifecycle Orchestrator](../43-customer-lifecycle-orchestrator) lists this one as a prerequisite.
+
 ## What it does
 
 Given a new hire's name, role, department, start date, and location, fans out three specialist sub-agents simultaneously — IT provisioning, HR documentation, and Facilities setup — then synthesises their outputs into a single `OnboardingPlan` with a Day 1 readiness verdict and a list of blockers.

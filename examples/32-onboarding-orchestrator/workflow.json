@@ -1,0 +1,152 @@
+{
+  "id": "32-onboarding-orchestrator",
+  "name": "Onboarding orchestrator",
+  "purpose": "A first-day readiness plan for a new hire, drawn from IT, HR and Facilities task lists, for the team that onboards them.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ThreadPoolExecutor",
+      "for": "Runs three model calls at once"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample new hire",
+      "lane": 0,
+      "source": "examples/32-onboarding-orchestrator/main.py:29"
+    },
+    {
+      "id": "it",
+      "type": "serviceTask",
+      "text": "List the IT tasks",
+      "lane": 2,
+      "source": "examples/32-onboarding-orchestrator/src/agents.py:49"
+    },
+    {
+      "id": "hr",
+      "type": "serviceTask",
+      "text": "List the HR tasks",
+      "lane": 2,
+      "source": "examples/32-onboarding-orchestrator/src/agents.py:53"
+    },
+    {
+      "id": "fac",
+      "type": "serviceTask",
+      "text": "List the Facilities tasks",
+      "lane": 2,
+      "source": "examples/32-onboarding-orchestrator/src/agents.py:57"
+    },
+    {
+      "id": "merge",
+      "type": "serviceTask",
+      "text": "When all three are in, write one plan",
+      "lane": 2,
+      "source": "examples/32-onboarding-orchestrator/src/agents.py:37"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the plan and any blockers",
+      "lane": 1,
+      "source": "examples/32-onboarding-orchestrator/main.py:32"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Plan ready for this new hire",
+      "lane": 0,
+      "source": "examples/32-onboarding-orchestrator/main.py:39"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "it"
+    },
+    {
+      "from": "start",
+      "to": "hr"
+    },
+    {
+      "from": "start",
+      "to": "fac"
+    },
+    {
+      "from": "it",
+      "to": "merge"
+    },
+    {
+      "from": "hr",
+      "to": "merge"
+    },
+    {
+      "from": "fac",
+      "to": "merge"
+    },
+    {
+      "from": "merge",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "on_failure": "If any model call fails, the run stops with an error on screen and later new hires are not processed. If one of the three parallel calls fails, the other two finish first. Nobody else is told.",
+  "takes": "not measured",
+  "touches": [
+    "OpenAI API",
+    "Sample new hire details held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "43-customer-lifecycle-orchestrator lists it as a prerequisite"
+  ],
+  "did": "This is an example that someone starts by hand, and no run record is kept.",
+  "covers": [],
+  "gaps": [
+    {
+      "text": "Nothing is set up or booked. The output is a written task list only.",
+      "source": "examples/32-onboarding-orchestrator/src/agents.py:13"
+    },
+    {
+      "text": "Tasks printed as completed only mean they can be done before day one.",
+      "source": "examples/32-onboarding-orchestrator/src/schema.py:15"
+    },
+    {
+      "text": "The model decides if day one is ready. No code checks it.",
+      "source": "examples/32-onboarding-orchestrator/src/prompts.py:25"
+    }
+  ],
+  "sense": {
+    "verdict": "fix",
+    "why": "Judged from the code only, as no run record is kept: it prints a list named completed although nothing was done.",
+    "change": "Label that list as tasks that can be done before day one."
+  },
+  "read": "code"
+}
