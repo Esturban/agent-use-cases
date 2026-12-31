@@ -1,0 +1,92 @@
+{
+  "id": "4-lead-qualifier",
+  "name": "Lead qualifier",
+  "purpose": "A score, tier and list of criteria met or missed for one sample sales lead, for a sales team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "with_structured_output",
+      "for": "Makes the model answer in that shape"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    },
+    {
+      "name": "load_dotenv",
+      "for": "Loads the API key from .env"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with one sample lead",
+      "lane": 0,
+      "source": "examples/4-lead-qualifier/main.py:22"
+    },
+    {
+      "id": "call",
+      "type": "serviceTask",
+      "text": "Score the lead against the ideal customer",
+      "lane": 2,
+      "source": "examples/4-lead-qualifier/main.py:23"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print score, tier, criteria and next action",
+      "lane": 1,
+      "source": "examples/4-lead-qualifier/main.py:25"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Lead scored",
+      "lane": 0,
+      "source": "examples/4-lead-qualifier/main.py:30"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "call"
+    },
+    {
+      "from": "call",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "A sample lead held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "43-customer-lifecycle-orchestrator lists it as a prerequisite"
+  ],
+  "read": "code"
+}

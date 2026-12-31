@@ -2,9 +2,15 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Esturban/agent-use-cases/blob/main/examples/4-lead-qualifier/lead_qualifier_workbook.ipynb)
 
-
 An agent that scores a sales lead against an Ideal Customer Profile (ICP)
 and returns a typed result -- score, tier, and the exact criteria met or missed.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="One sample lead is scored by the model against a fixed customer profile, and the score, tier and criteria are printed." src="workflow.svg">
+</picture>
+
+[43 Customer Lifecycle Orchestrator](../43-customer-lifecycle-orchestrator) lists this example as a prerequisite.
 
 **What this teaches:** The ICP rubric lives in the system prompt, not in code.
 The model must cite which criteria it used (`criteria_met`, `criteria_missed`),
