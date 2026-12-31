@@ -1,0 +1,125 @@
+{
+  "id": "20-strategy-consultant",
+  "name": "Strategy consultant",
+  "purpose": "An enter, monitor or avoid verdict on a market, with rivals and scored risks, for a strategy team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph create_react_agent",
+      "for": "Lets the model pick which lookup to run"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample market",
+      "lane": 0,
+      "source": "examples/20-strategy-consultant/main.py:14"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Ask for a lookup or write findings",
+      "lane": 2,
+      "source": "examples/20-strategy-consultant/src/workflow.py:15"
+    },
+    {
+      "id": "q",
+      "type": "exclusiveGateway",
+      "text": "Lookup asked for?",
+      "lane": 1,
+      "source": "examples/20-strategy-consultant/src/workflow.py:15"
+    },
+    {
+      "id": "look",
+      "type": "serviceTask",
+      "text": "Return sample size, rival or rule data",
+      "lane": 1,
+      "source": "examples/20-strategy-consultant/src/tools.py:14"
+    },
+    {
+      "id": "conv",
+      "type": "serviceTask",
+      "text": "Turn the findings into a fixed report",
+      "lane": 2,
+      "source": "examples/20-strategy-consultant/src/workflow.py:19"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the verdict, rivals and risks",
+      "lane": 1,
+      "source": "examples/20-strategy-consultant/main.py:19"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Verdict ready for this market",
+      "lane": 0,
+      "source": "examples/20-strategy-consultant/main.py:29"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "look",
+      "text": "Yes"
+    },
+    {
+      "from": "look",
+      "to": "ask"
+    },
+    {
+      "from": "q",
+      "to": "conv",
+      "text": "No"
+    },
+    {
+      "from": "conv",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample market data held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
