@@ -4,6 +4,11 @@
 
 Consultancies and agencies spend hours manually reading RFPs and writing responses from scratch. This pipeline reads a raw RFP document and returns a fully drafted proposal — ready to edit and submit — in seconds.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The model lists what a sample request for proposals asks for, then drafts a proposal from that list, and both are printed." src="workflow.svg">
+</picture>
+
 ---
 
 ## What it does
@@ -14,7 +19,7 @@ Paste in any RFP text and the pipeline returns a complete proposal document. A s
 
 ## How it works
 
-The supervisor reads the RFP once and produces a structured outline — win themes, mandatory requirements flagged as pass/fail, evaluation criteria in priority order, and the exact sections to write. That outline becomes the handoff to the writer. The writer receives both the original RFP and the outline, so it drafts against confirmed requirements rather than guessing from raw text. Because mandatory items are extracted and labeled before writing begins, nothing slips through and every section connects back to how the client will score the bid.
+The supervisor reads the RFP once and produces a structured outline — win themes, mandatory requirements flagged as pass/fail, evaluation criteria in priority order, and the exact sections to write. That outline becomes the handoff to the writer. The writer receives the original RFP plus the win themes, evaluation criteria and mandatory requirements from the outline; the list of sections is not passed on. Mandatory items are extracted and labeled before writing begins.
 
 ---
 
@@ -108,6 +113,9 @@ python examples/11-proposal-writer/main.py
 11-proposal-writer/
   src/schema.py      # ProposalOutline and Proposal Pydantic models, plus RFPRequirement with mandatory flag
   src/workflow.py    # Two-agent pipeline: supervisor outlines the RFP, writer drafts every section
+  src/agents.py      # The two model calls
+  src/prompts.py     # Instructions for the two roles
+  demo.py            # Web page version of the example
   main.py            # Runs a sample MFSG financial services RFP and prints both stages
   README.md
 ```
