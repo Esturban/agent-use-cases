@@ -2,6 +2,13 @@
 
 Accounts payable teams receive invoices in dozens of formats. This example shows how to pull structured data — vendor, dates, line items, totals — out of free-form invoice text automatically, using a typed agent that enforces the output shape before the result ever reaches your code.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The model reads each sample invoice into fixed fields, PydanticAI checks the shape of the answer, and the script prints totals and line items." src="workflow.svg">
+</picture>
+
+Does the same job as [3 Invoice Extractor](../3-invoice-extractor), with PydanticAI instead of LangChain.
+
 ---
 
 ## What it does

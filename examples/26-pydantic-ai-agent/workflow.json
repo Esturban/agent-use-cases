@@ -1,0 +1,103 @@
+{
+  "id": "26-pydantic-ai-agent",
+  "name": "Invoice extraction with PydanticAI",
+  "purpose": "The vendor, dates, totals and line items of an invoice as fixed fields, for an accounts payable team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "pydantic_ai",
+      "for": "Runs the model call and checks the answer"
+    },
+    {
+      "name": "OpenAIChatModel",
+      "for": "PydanticAI class for the OpenAI model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample invoice",
+      "lane": 0,
+      "source": "examples/26-pydantic-ai-agent/main.py:47"
+    },
+    {
+      "id": "read",
+      "type": "serviceTask",
+      "text": "Read the invoice fields",
+      "lane": 2,
+      "source": "examples/26-pydantic-ai-agent/src/workflow.py:49"
+    },
+    {
+      "id": "check",
+      "type": "exclusiveGateway",
+      "text": "Answer fits the invoice shape?",
+      "lane": 1,
+      "source": "examples/26-pydantic-ai-agent/src/workflow.py:28"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the header, totals and lines",
+      "lane": 1,
+      "source": "examples/26-pydantic-ai-agent/main.py:50"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Invoice fields printed",
+      "lane": 0,
+      "source": "examples/26-pydantic-ai-agent/main.py:58"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "read"
+    },
+    {
+      "from": "read",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "show",
+      "text": "Yes"
+    },
+    {
+      "from": "check",
+      "to": "read",
+      "text": "No, ask again (library limit)"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample invoices held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
