@@ -1,0 +1,122 @@
+{
+  "id": "27-multi-provider-fan-out",
+  "name": "Multi-provider fan-out",
+  "purpose": "One combined recommendation on a strategy question, with where three models agree and differ, for a decision maker.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ThreadPoolExecutor",
+      "for": "Runs model calls at once"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "OpenRouter",
+      "for": "API that routes calls to the model"
+    },
+    {
+      "name": "openai/gpt-4.1-nano",
+      "for": "Gives one view and combines all three"
+    },
+    {
+      "name": "mistralai/mistral-small-3.2-24b-instruct",
+      "for": "Gives one view"
+    },
+    {
+      "name": "meta-llama/llama-3.1-8b-instruct",
+      "for": "Gives one view"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample topic",
+      "lane": 0,
+      "source": "examples/27-multi-provider-fan-out/main.py:14"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Ask three models for a view, all at once",
+      "lane": 2,
+      "source": "examples/27-multi-provider-fan-out/src/workflow.py:30"
+    },
+    {
+      "id": "sort",
+      "type": "serviceTask",
+      "text": "Put the views back in list order",
+      "lane": 1,
+      "source": "examples/27-multi-provider-fan-out/src/workflow.py:36"
+    },
+    {
+      "id": "mix",
+      "type": "serviceTask",
+      "text": "Note agreement and give one recommendation",
+      "lane": 2,
+      "source": "examples/27-multi-provider-fan-out/src/providers.py:40"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the views and the recommendation",
+      "lane": 1,
+      "source": "examples/27-multi-provider-fan-out/main.py:20"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Recommendation ready to read",
+      "lane": 0,
+      "source": "examples/27-multi-provider-fan-out/main.py:39"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "sort"
+    },
+    {
+      "from": "sort",
+      "to": "mix"
+    },
+    {
+      "from": "mix",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenRouter API",
+    "Sample topics held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenRouter API key"
+  ],
+  "needed_by": [
+    "42-adaptive-investor-outreach copies its fan-out"
+  ],
+  "read": "code"
+}

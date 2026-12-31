@@ -1,6 +1,13 @@
 # 27 — Multi-Provider Fan-Out
 
-Same question, three models, one answer. It sends your strategic topic to GPT-4o-mini, Mistral, and Llama in parallel through OpenRouter, then synthesises where they agree, where they diverge, and what the consolidated recommendation is.
+Same question, three models, one answer. It sends your strategic topic to GPT-4.1-nano, Mistral, and Llama in parallel through OpenRouter, then synthesises where they agree, where they diverge, and what the consolidated recommendation is.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Three models answer the same strategy question at once, a fourth call notes where they agree and differ, and the script prints the result." src="workflow.svg">
+</picture>
+
+[42 Adaptive Investor Outreach](../42-adaptive-investor-outreach) mirrors this fan-out pattern.
 
 ---
 
@@ -77,6 +84,8 @@ python examples/27-multi-provider-fan-out/main.py
 27-multi-provider-fan-out/
   src/schema.py      # StrategicOpinion, ModelConsensus
   src/workflow.py    # ThreadPoolExecutor fan-out + synthesis pass
+  src/providers.py   # The model list and both kinds of call
+  src/prompts.py     # Instructions for both kinds of call
   main.py            # 2 strategic topics
   README.md
 ```
