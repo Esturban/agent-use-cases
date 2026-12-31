@@ -1,6 +1,13 @@
 # 19 — Financial Model Builder
 
-Give it a plain-English business description. It extracts the financial assumptions, then runs Python to build a 3-year P&L, cash flow statement, and viability check — including DSCR if there's debt.
+Give it a plain-English business description. It extracts the financial assumptions, then runs Python to build a 3-year P&L, free cash flow, and viability check — including DSCR if there's debt.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The model reads money assumptions from a business brief, then plain Python works out three years of figures, gives a viability verdict and prints it." src="workflow.svg">
+</picture>
+
+[38 Deal Room Analyst](../38-deal-room-analyst) lists this example as a prerequisite.
 
 ---
 
@@ -10,7 +17,7 @@ You paste in a business brief and get back:
 
 - Year-by-year revenue, gross profit, EBITDA, net income, and free cash flow
 - Debt service coverage ratio (if the business carries debt)
-- A plain VIABLE / NOT VIABLE verdict with the specific reason
+- A plain VIABLE / NOT VIABLE verdict, with the concerns listed when it is not viable
 
 ---
 
@@ -66,6 +73,9 @@ python examples/19-financial-modeller/main.py
 19-financial-modeller/
   src/schema.py      # FinancialAssumptions, YearlyProjection, FinancialModel
   src/workflow.py    # LLM extraction + Python computation pipeline
+  src/agents.py      # The model call that reads the assumptions
+  src/prompts.py     # Instructions for reading the brief
+  src/calculator.py  # The arithmetic and the verdict
   main.py            # 2 business briefs (SaaS startup, manufacturing company)
   README.md
 ```
