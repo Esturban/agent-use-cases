@@ -2,7 +2,10 @@
 
 Multi-agent onboarding coordinator that fans out IT, HR, and Facilities tasks in parallel.
 
-![For each new hire, IT, HR and Facilities task lists are written at the same time, then merged into one plan.](workflow.svg)
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="For each new hire, IT, HR and Facilities task lists are written at the same time, then merged into one plan." src="workflow.svg">
+</picture>
 
 Example [43 Customer Lifecycle Orchestrator](../43-customer-lifecycle-orchestrator) lists this one as a prerequisite.
 
