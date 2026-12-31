@@ -7,9 +7,17 @@ finance close cycle. An accountant must compare every line on the bank statement
 against the General Ledger cash account, explain all differences, and certify
 that the two balances agree after adjustments.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Code pairs bank and ledger lines, a model names the problem with each leftover line, and code decides whether the balances reconcile." src="workflow.svg">
+</picture>
+
+Example [97 Ledger Integrity Supervisor](../97-ledger-integrity-supervisor) adapts this bank matching.
+
 Most differences are routine: timing gaps (a cheque posted in GL but not yet
-cleared at the bank) or bank charges with no automatic GL counterpart. These do
-not need an LLM — they can be resolved by simple deterministic rules.
+cleared at the bank) or bank charges with no automatic GL counterpart. The code
+pairs exact and near-date lines by rule; whatever is left over, these included,
+goes to the LLM.
 
 The genuinely difficult items are the exceptions: unusual wire transfers,
 unrecorded bank charges, possible duplicates, or outright fraud indicators.

@@ -1,0 +1,173 @@
+{
+  "id": "46-bank-reconciliation-agent",
+  "name": "Bank reconciliation",
+  "purpose": "A list of matched and unmatched bank lines with a reconciled or not result, for an accountant.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample month",
+      "lane": 0,
+      "source": "examples/46-bank-reconciliation-agent/main.py:120"
+    },
+    {
+      "id": "exact",
+      "type": "serviceTask",
+      "text": "Pair lines with same amount and date",
+      "lane": 1,
+      "source": "examples/46-bank-reconciliation-agent/src/calculator.py:49"
+    },
+    {
+      "id": "near",
+      "type": "serviceTask",
+      "text": "Pair the rest up to two days apart",
+      "lane": 1,
+      "source": "examples/46-bank-reconciliation-agent/src/calculator.py:66"
+    },
+    {
+      "id": "left",
+      "type": "exclusiveGateway",
+      "text": "Any lines left unpaired?",
+      "lane": 1,
+      "source": "examples/46-bank-reconciliation-agent/src/workflow.py:59"
+    },
+    {
+      "id": "cls",
+      "type": "serviceTask",
+      "text": "Name each problem and suggest a fix",
+      "lane": 2,
+      "source": "examples/46-bank-reconciliation-agent/src/workflow.py:72"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Add up the timing differences",
+      "lane": 1,
+      "source": "examples/46-bank-reconciliation-agent/src/workflow.py:85"
+    },
+    {
+      "id": "gap",
+      "type": "exclusiveGateway",
+      "text": "Balance gap within 0.01 after timing?",
+      "lane": 1,
+      "source": "examples/46-bank-reconciliation-agent/src/workflow.py:93"
+    },
+    {
+      "id": "yes",
+      "type": "serviceTask",
+      "text": "Note it as reconciled",
+      "lane": 1,
+      "source": "examples/46-bank-reconciliation-agent/src/workflow.py:96"
+    },
+    {
+      "id": "no",
+      "type": "serviceTask",
+      "text": "Note it as not reconciled",
+      "lane": 1,
+      "source": "examples/46-bank-reconciliation-agent/src/workflow.py:102"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the reconciliation",
+      "lane": 1,
+      "source": "examples/46-bank-reconciliation-agent/main.py:127"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Result printed for this month",
+      "lane": 0,
+      "source": "examples/46-bank-reconciliation-agent/main.py:137"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "exact"
+    },
+    {
+      "from": "exact",
+      "to": "near"
+    },
+    {
+      "from": "near",
+      "to": "left"
+    },
+    {
+      "from": "left",
+      "to": "cls",
+      "text": "Yes"
+    },
+    {
+      "from": "left",
+      "to": "sum",
+      "text": "No"
+    },
+    {
+      "from": "cls",
+      "to": "sum"
+    },
+    {
+      "from": "sum",
+      "to": "gap"
+    },
+    {
+      "from": "gap",
+      "to": "yes",
+      "text": "Yes"
+    },
+    {
+      "from": "gap",
+      "to": "no",
+      "text": "No"
+    },
+    {
+      "from": "yes",
+      "to": "show"
+    },
+    {
+      "from": "no",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample bank and ledger lines in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "97-ledger-integrity-supervisor adapts its bank matching"
+  ],
+  "read": "code"
+}
