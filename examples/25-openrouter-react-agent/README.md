@@ -2,7 +2,14 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Esturban/agent-use-cases/blob/main/examples/25-openrouter-react-agent/openrouter_react_agent_workbook.ipynb)
 
-A minimal, dependency-free agent loop for developers who want to see exactly how tool-calling works at the API level — or who need to build one without pulling in an orchestration library.
+A minimal, framework-free agent loop for developers who want to see exactly how tool-calling works at the API level — or who need to build one without pulling in an orchestration library.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The model asks for additions or multiplications, the script runs them and sends results back until the model answers, then every step is printed." src="workflow.svg">
+</picture>
+
+[40 Self-Healing CI Agent](../40-self-healing-ci-agent) builds on this tool loop.
 
 ---
 
@@ -56,6 +63,8 @@ python examples/25-openrouter-react-agent/main.py
 25-openrouter-react-agent/
   src/schema.py      # AddArgs, MultiplyArgs, and AgentStep trace models
   src/workflow.py    # The tool-calling loop: reason, act, observe, repeat
+  src/tools.py       # The add and multiply tools
+  src/prompts.py     # Instructions for the model
   main.py            # Three math questions with step-by-step trace output
   README.md
 ```

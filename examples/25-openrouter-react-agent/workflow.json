@@ -1,0 +1,127 @@
+{
+  "id": "25-openrouter-react-agent",
+  "name": "OpenRouter ReAct agent",
+  "purpose": "An answer to a sum, with every calculation step shown, for a developer learning tool calls.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "OpenRouter",
+      "for": "API that routes calls to the model"
+    },
+    {
+      "name": "openai/gpt-4.1-nano",
+      "for": "The model, reached through OpenRouter"
+    },
+    {
+      "name": "pydantic",
+      "for": "Holds the record of each step"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample question",
+      "lane": 0,
+      "source": "examples/25-openrouter-react-agent/main.py:15"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Answer, or ask for a calculation",
+      "lane": 2,
+      "source": "examples/25-openrouter-react-agent/src/workflow.py:46"
+    },
+    {
+      "id": "q",
+      "type": "exclusiveGateway",
+      "text": "Calculation asked for?",
+      "lane": 1,
+      "source": "examples/25-openrouter-react-agent/src/workflow.py:54"
+    },
+    {
+      "id": "run",
+      "type": "serviceTask",
+      "text": "Add or multiply, then send the result back",
+      "lane": 1,
+      "source": "examples/25-openrouter-react-agent/src/workflow.py:64"
+    },
+    {
+      "id": "keep",
+      "type": "serviceTask",
+      "text": "Add the answer to the step record",
+      "lane": 1,
+      "source": "examples/25-openrouter-react-agent/src/workflow.py:56"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print each step and the final answer",
+      "lane": 1,
+      "source": "examples/25-openrouter-react-agent/main.py:18"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer and steps printed",
+      "lane": 0,
+      "source": "examples/25-openrouter-react-agent/main.py:24"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "run",
+      "text": "Yes"
+    },
+    {
+      "from": "run",
+      "to": "ask"
+    },
+    {
+      "from": "q",
+      "to": "keep",
+      "text": "No"
+    },
+    {
+      "from": "keep",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenRouter API",
+    "Sample questions held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenRouter API key"
+  ],
+  "needed_by": [
+    "40-self-healing-ci-agent builds on its loop"
+  ],
+  "read": "code"
+}
