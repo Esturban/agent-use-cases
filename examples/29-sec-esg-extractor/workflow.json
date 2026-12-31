@@ -1,0 +1,163 @@
+{
+  "id": "29-sec-esg-extractor",
+  "name": "SEC ESG extractor",
+  "purpose": "A scored map of a company's environmental and governance disclosures against CSRD topics, for an ESG analyst.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "SEC EDGAR",
+      "for": "Public source of the company filings"
+    },
+    {
+      "name": "urllib",
+      "for": "Downloads from SEC EDGAR"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "SEC EDGAR",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample company",
+      "lane": 0,
+      "source": "examples/29-sec-esg-extractor/main.py:14"
+    },
+    {
+      "id": "cik",
+      "type": "serviceTask",
+      "text": "Find the company number from the ticker",
+      "lane": 2,
+      "source": "examples/29-sec-esg-extractor/src/sec_client.py:17"
+    },
+    {
+      "id": "k",
+      "type": "serviceTask",
+      "text": "Find the latest annual report",
+      "lane": 2,
+      "source": "examples/29-sec-esg-extractor/src/sec_client.py:27"
+    },
+    {
+      "id": "get",
+      "type": "serviceTask",
+      "text": "Download the largest page of the report",
+      "lane": 2,
+      "source": "examples/29-sec-esg-extractor/src/sec_client.py:55"
+    },
+    {
+      "id": "q",
+      "type": "exclusiveGateway",
+      "text": "Any report text?",
+      "lane": 1,
+      "source": "examples/29-sec-esg-extractor/src/workflow.py:61"
+    },
+    {
+      "id": "cut",
+      "type": "serviceTask",
+      "text": "Cut out passages near key words",
+      "lane": 1,
+      "source": "examples/29-sec-esg-extractor/src/sec_client.py:73"
+    },
+    {
+      "id": "none",
+      "type": "serviceTask",
+      "text": "Use a note saying the text is missing",
+      "lane": 1,
+      "source": "examples/29-sec-esg-extractor/src/workflow.py:62"
+    },
+    {
+      "id": "score",
+      "type": "serviceTask",
+      "text": "Map disclosures to CSRD topics and score",
+      "lane": 3,
+      "source": "examples/29-sec-esg-extractor/src/workflow.py:75"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the score, gaps and top findings",
+      "lane": 1,
+      "source": "examples/29-sec-esg-extractor/main.py:21"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Disclosure report ready to read",
+      "lane": 0,
+      "source": "examples/29-sec-esg-extractor/main.py:41"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "cik"
+    },
+    {
+      "from": "cik",
+      "to": "k"
+    },
+    {
+      "from": "k",
+      "to": "get"
+    },
+    {
+      "from": "get",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "cut",
+      "text": "Yes"
+    },
+    {
+      "from": "q",
+      "to": "none",
+      "text": "No"
+    },
+    {
+      "from": "cut",
+      "to": "score"
+    },
+    {
+      "from": "none",
+      "to": "score"
+    },
+    {
+      "from": "score",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "SEC EDGAR website",
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
