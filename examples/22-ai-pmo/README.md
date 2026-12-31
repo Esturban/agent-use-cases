@@ -2,6 +2,13 @@
 
 Feed it project updates — emails, status call notes, Slack threads — and it keeps a structured project state up to date. Each update re-derives the RAG status and rewrites the executive summary.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Each project update is read by the model and merged into a running record with a status and summary, and the script prints every version at the end." src="workflow.svg">
+</picture>
+
+[39 Regulatory Change Tracker](../39-regulatory-change-tracker) builds on the versioned state pattern from this example.
+
 ---
 
 ## What it does
