@@ -1,0 +1,212 @@
+{
+  "id": "91-security-operations-supervisor",
+  "name": "Security operations supervisor",
+  "purpose": "A daily security posture brief, with the most urgent action held for a decision, for a security team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps and the branch"
+    },
+    {
+      "name": "interrupt and Command",
+      "for": "Pause the run and resume it with a decision"
+    },
+    {
+      "name": "InMemorySaver",
+      "for": "Holds the paused run in memory"
+    },
+    {
+      "name": "LangChain ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Human reviewer"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample day",
+      "lane": 0,
+      "source": "examples/91-security-operations-supervisor/main.py:152"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Report on each area with signals, in turn",
+      "lane": 2,
+      "source": "examples/91-security-operations-supervisor/src/workflow.py:86"
+    },
+    {
+      "id": "any",
+      "type": "exclusiveGateway",
+      "text": "Any findings?",
+      "lane": 1,
+      "source": "examples/91-security-operations-supervisor/src/workflow.py:102"
+    },
+    {
+      "id": "comp",
+      "type": "serviceTask",
+      "text": "Add an audit evidence finding",
+      "lane": 2,
+      "source": "examples/91-security-operations-supervisor/src/workflow.py:104"
+    },
+    {
+      "id": "urgent",
+      "type": "exclusiveGateway",
+      "text": "A P0 or P1 from the area reports?",
+      "lane": 1,
+      "source": "examples/91-security-operations-supervisor/src/workflow.py:114"
+    },
+    {
+      "id": "pause",
+      "type": "serviceTask",
+      "text": "Pause and show the most urgent one",
+      "lane": 1,
+      "source": "examples/91-security-operations-supervisor/src/workflow.py:131"
+    },
+    {
+      "id": "decide",
+      "type": "userTask",
+      "text": "Approve, edit or reject (script approves)",
+      "lane": 3,
+      "source": "examples/91-security-operations-supervisor/main.py:166"
+    },
+    {
+      "id": "which",
+      "type": "exclusiveGateway",
+      "text": "Rejected?",
+      "lane": 1,
+      "source": "examples/91-security-operations-supervisor/src/workflow.py:139"
+    },
+    {
+      "id": "no",
+      "type": "serviceTask",
+      "text": "Record as rejected, not executed",
+      "lane": 1,
+      "source": "examples/91-security-operations-supervisor/src/workflow.py:140"
+    },
+    {
+      "id": "yes",
+      "type": "serviceTask",
+      "text": "Record as executed, with any edits",
+      "lane": 1,
+      "source": "examples/91-security-operations-supervisor/src/workflow.py:152"
+    },
+    {
+      "id": "brief",
+      "type": "serviceTask",
+      "text": "Cross-check identities and set posture",
+      "lane": 1,
+      "source": "examples/91-security-operations-supervisor/src/workflow.py:163"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the posture brief",
+      "lane": 1,
+      "source": "examples/91-security-operations-supervisor/main.py:179"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Brief printed for this day",
+      "lane": 0,
+      "source": "examples/91-security-operations-supervisor/main.py:184"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "any"
+    },
+    {
+      "from": "any",
+      "to": "comp",
+      "text": "Yes"
+    },
+    {
+      "from": "any",
+      "to": "urgent",
+      "text": "No"
+    },
+    {
+      "from": "comp",
+      "to": "urgent"
+    },
+    {
+      "from": "urgent",
+      "to": "pause",
+      "text": "Yes"
+    },
+    {
+      "from": "urgent",
+      "to": "brief",
+      "text": "No"
+    },
+    {
+      "from": "pause",
+      "to": "decide"
+    },
+    {
+      "from": "decide",
+      "to": "which"
+    },
+    {
+      "from": "which",
+      "to": "no",
+      "text": "Yes"
+    },
+    {
+      "from": "which",
+      "to": "yes",
+      "text": "No"
+    },
+    {
+      "from": "no",
+      "to": "brief"
+    },
+    {
+      "from": "yes",
+      "to": "brief"
+    },
+    {
+      "from": "brief",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Two sample daily digests in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
