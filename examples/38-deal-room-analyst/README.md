@@ -2,6 +2,11 @@
 
 Confidence-gated M&A pipeline: contract review → due diligence → financial model → board memo. The orchestrator halts and escalates at any stage where confidence falls below threshold rather than proceeding on weak signals.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A deal is reviewed in turn for contract, diligence and finances. Low confidence at any stage stops the run, otherwise a board memo is written." src="workflow.svg">
+</picture>
+
 **Prerequisites:** [9-contract-reviewer](../9-contract-reviewer), [10-due-diligence](../10-due-diligence), [13-ma-screener](../13-ma-screener), [19-financial-modeller](../19-financial-modeller), [35-board-memo-synthesizer](../35-board-memo-synthesizer)
 
 ## What it does
@@ -11,7 +16,7 @@ Takes a deal package (contract text, diligence documents, financial summary) and
 1. **Contract Review** — risk clauses by severity, missing protections, recommended redlines
 2. **Due Diligence** — unified risk register covering financial, legal, operational, management, and regulatory areas
 3. **Financial Model** — 3-year P&L projection with implied valuation
-4. **Board Memo** — go/pause/reject recommendation with conditions, synthesising all three prior stages
+4. **Board Memo** — proceed/pause/reject recommendation with conditions, synthesising all three prior stages
 
 Each stage produces a `confidence` score (0.0–1.0). If any stage falls below the threshold (default 0.6), the orchestrator halts, populates an `EscalationFlag`, and returns a partial result — it does not proceed to expensive downstream stages on insufficient data.
 
