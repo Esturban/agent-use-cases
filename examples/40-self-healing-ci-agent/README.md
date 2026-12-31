@@ -1,6 +1,13 @@
 # 40 — Self-Healing CI Agent
 
-Bounded agentic repair loop: reads CI failure logs, classifies the error type, selects a repair strategy, applies it, re-validates, and loops up to N retries — emitting a structured postmortem on terminal failure.
+Bounded agentic repair loop: reads CI failure logs, lets the model call repair tools (simulated here), runs simulated tests, and loops up to 8 turns — emitting a structured postmortem on terminal failure.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A model picks repair actions for a failed build, one turn at a time, until simulated tests pass or it gives up and writes a postmortem." src="workflow.svg">
+</picture>
+
+Builds on [25 OpenRouter ReAct Agent](../25-openrouter-react-agent), [28 Dependency Vulnerability Scanner](../28-dependency-vuln-scanner) and [36 Incident Postmortem Drafter](../36-incident-postmortem-drafter).
 
 ## Prerequisites
 
@@ -10,25 +17,22 @@ Bounded agentic repair loop: reads CI failure logs, classifies the error type, s
 
 ## What it does
 
-Each CI failure is processed through four steps, repeated up to `max_retries` times:
+Each CI failure goes through a tool-calling loop, up to `max_iterations` (8) turns:
 
-1. **Classify** — the LLM reads the raw log snippet and returns a `FailureClassification`: error type (dependency, config, code, test, flaky, or unknown), one-sentence root cause, suggested strategy, and confidence score.
-2. **Propose** — given the classification and all prior attempts, the LLM produces a `RepairAttempt`: the exact action to take, a patch description, and the strategy applied.
-3. **Validate** — a second LLM call assesses whether the proposed patch would actually resolve the original failure, filling `validation_result` ("pass" / "fail" / "inconclusive") and explanatory notes.
-4. **Loop or halt** — if the validation passes, the agent returns a resolved `HealingResult`. If retries are exhausted, the agent calls a final LLM pass to write a `RepairPostmortem` and returns an unresolved `HealingResult` with the postmortem attached.
+1. **Choose**: the LLM reads the log and calls a tool: `apply_dependency_fix`, `apply_env_fix`, `apply_code_patch` or `run_tests`.
+2. **Act**: the tool runs and its result goes back to the LLM. The tools are simulated: they change nothing.
+3. **Check**: the simulated `run_tests` passes once a dependency fix has been recorded.
+4. **Loop or halt**: if the tests pass, the agent returns a healed `HealingResult`. If the turns run out or the LLM stops calling tools, a final LLM call writes a `RepairPostmortem`, attached to an unhealed result.
 
 ## Architecture
 
 ```
 main.py
-└── src/workflow.py          # run(failure, max_retries) -> HealingResult
-    ├── _classify()          # CIFailure -> FailureClassification
-    ├── _propose_repair()    # CIFailure + classification + history -> RepairAttempt
-    ├── _validate()          # CIFailure + attempt -> fills validation_result + notes
-    └── _write_postmortem()  # CIFailure + classification + attempts -> RepairPostmortem
-    ├── src/prompts.py       # CLASSIFY_SYSTEM, REPAIR_SYSTEM, VALIDATE_SYSTEM, POSTMORTEM_SYSTEM
-    └── src/schema.py        # CIFailure, FailureClassification, RepairAttempt,
-                             # RepairPostmortem, HealingResult
+└── src/workflow.py          # run(failure, max_iterations) -> HealingResult
+    ├── _write_postmortem()  # CIFailure + attempts -> RepairPostmortem
+    ├── src/tools.py         # simulated tools and their definitions
+    ├── src/prompts.py       # HEAL_SYSTEM, POSTMORTEM_SYSTEM
+    └── src/schema.py        # CIFailure, RepairAttempt, RepairPostmortem, HealingResult
 ```
 
 ## Framework

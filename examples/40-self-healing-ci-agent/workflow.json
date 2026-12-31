@@ -1,0 +1,159 @@
+{
+  "id": "40-self-healing-ci-agent",
+  "name": "Self-healing CI agent",
+  "purpose": "A record of simulated repairs to a failed build, or a postmortem when they do not work, for an engineer.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "OpenAI tool calling",
+      "for": "Lets the model pick a repair action"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample failure",
+      "lane": 0,
+      "source": "examples/40-self-healing-ci-agent/main.py:95"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Pick the next repair action, or stop",
+      "lane": 2,
+      "source": "examples/40-self-healing-ci-agent/src/workflow.py:92"
+    },
+    {
+      "id": "called",
+      "type": "exclusiveGateway",
+      "text": "Did the model ask for an action?",
+      "lane": 1,
+      "source": "examples/40-self-healing-ci-agent/src/workflow.py:117"
+    },
+    {
+      "id": "tool",
+      "type": "serviceTask",
+      "text": "Run the action (simulated here)",
+      "lane": 1,
+      "source": "examples/40-self-healing-ci-agent/src/workflow.py:127"
+    },
+    {
+      "id": "passed",
+      "type": "exclusiveGateway",
+      "text": "Did the tests pass? (simulated)",
+      "lane": 1,
+      "source": "examples/40-self-healing-ci-agent/src/workflow.py:146"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "All 8 turns used?",
+      "lane": 1,
+      "source": "examples/40-self-healing-ci-agent/src/workflow.py:91"
+    },
+    {
+      "id": "post",
+      "type": "serviceTask",
+      "text": "Write a postmortem for an engineer",
+      "lane": 2,
+      "source": "examples/40-self-healing-ci-agent/src/workflow.py:47"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the result and the actions taken",
+      "lane": 1,
+      "source": "examples/40-self-healing-ci-agent/main.py:70"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Result printed for this failure",
+      "lane": 0,
+      "source": "examples/40-self-healing-ci-agent/main.py:96"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "called"
+    },
+    {
+      "from": "called",
+      "to": "tool",
+      "text": "Yes"
+    },
+    {
+      "from": "called",
+      "to": "post",
+      "text": "No"
+    },
+    {
+      "from": "tool",
+      "to": "passed"
+    },
+    {
+      "from": "passed",
+      "to": "show",
+      "text": "Yes"
+    },
+    {
+      "from": "passed",
+      "to": "more",
+      "text": "No"
+    },
+    {
+      "from": "more",
+      "to": "post",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "ask",
+      "text": "No"
+    },
+    {
+      "from": "post",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Two sample failure logs held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
