@@ -1,0 +1,129 @@
+{
+  "id": "6-resume-screener",
+  "name": "Resume screener",
+  "purpose": "A score for each sample resume and a ranked list against one job description, for a recruiter.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "with_structured_output",
+      "for": "Makes the model answer in that shape"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    },
+    {
+      "name": "load_dotenv",
+      "for": "Loads the API key from .env"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with the sample resumes",
+      "lane": 0,
+      "source": "examples/6-resume-screener/main.py:43"
+    },
+    {
+      "id": "score",
+      "type": "serviceTask",
+      "text": "Score one resume against the job",
+      "lane": 2,
+      "source": "examples/6-resume-screener/src/workflow.py:16"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print that candidate's result",
+      "lane": 1,
+      "source": "examples/6-resume-screener/main.py:46"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Another resume left?",
+      "lane": 1,
+      "source": "examples/6-resume-screener/main.py:43"
+    },
+    {
+      "id": "rank",
+      "type": "serviceTask",
+      "text": "Sort the candidates by score",
+      "lane": 1,
+      "source": "examples/6-resume-screener/main.py:56"
+    },
+    {
+      "id": "list",
+      "type": "serviceTask",
+      "text": "Print the ranking",
+      "lane": 1,
+      "source": "examples/6-resume-screener/main.py:58"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Ranked list ready",
+      "lane": 0,
+      "source": "examples/6-resume-screener/main.py:58"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "score"
+    },
+    {
+      "from": "score",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "score",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "rank",
+      "text": "No"
+    },
+    {
+      "from": "rank",
+      "to": "list"
+    },
+    {
+      "from": "list",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample resumes held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

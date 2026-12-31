@@ -4,6 +4,11 @@
 
 Hiring teams waste hours reading resumes that don't fit the role. This agent scores every candidate against a job spec and ranks them instantly, so recruiters can focus their time on the people most worth calling.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Each sample resume is scored by the model against one job description, then the script sorts the scores and prints a ranking." src="workflow.svg">
+</picture>
+
 ---
 
 ## What it does
@@ -72,6 +77,8 @@ python examples/6-resume-screener/main.py
 6-resume-screener/
   src/schema.py      # ResumeScore model: score, tier, matched/missing skills, standout, concern, action
   src/workflow.py    # Sends each resume to the model with the job spec and scoring rubric
+  src/prompts.py     # Job spec and scoring rubric
+  demo.py            # Web page version of the example
   main.py            # Runs three sample candidates and prints ranked results
   README.md
 ```
