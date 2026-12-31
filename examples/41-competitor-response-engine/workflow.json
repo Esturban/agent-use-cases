@@ -1,0 +1,166 @@
+{
+  "id": "41-competitor-response-engine",
+  "name": "Competitor response engine",
+  "purpose": "An urgency rating for competitor news and, when it calls for a reply, a draft campaign for a marketing team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ThreadPoolExecutor",
+      "for": "Runs model calls at once"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample batch",
+      "lane": 0,
+      "source": "examples/41-competitor-response-engine/main.py:119"
+    },
+    {
+      "id": "rate",
+      "type": "serviceTask",
+      "text": "Rate the signals: ignore, watch or respond",
+      "lane": 2,
+      "source": "examples/41-competitor-response-engine/src/workflow.py:39"
+    },
+    {
+      "id": "gate",
+      "type": "exclusiveGateway",
+      "text": "Is the rating respond?",
+      "lane": 1,
+      "source": "examples/41-competitor-response-engine/src/workflow.py:123"
+    },
+    {
+      "id": "brief",
+      "type": "serviceTask",
+      "text": "Write a counter-campaign brief",
+      "lane": 2,
+      "source": "examples/41-competitor-response-engine/src/workflow.py:60"
+    },
+    {
+      "id": "email",
+      "type": "serviceTask",
+      "text": "Write the email",
+      "lane": 2,
+      "source": "examples/41-competitor-response-engine/src/workflow.py:73"
+    },
+    {
+      "id": "social",
+      "type": "serviceTask",
+      "text": "Write three social posts",
+      "lane": 2,
+      "source": "examples/41-competitor-response-engine/src/workflow.py:86"
+    },
+    {
+      "id": "blog",
+      "type": "serviceTask",
+      "text": "Write the blog outline",
+      "lane": 2,
+      "source": "examples/41-competitor-response-engine/src/workflow.py:100"
+    },
+    {
+      "id": "pack",
+      "type": "serviceTask",
+      "text": "Put the three into one content pack",
+      "lane": 1,
+      "source": "examples/41-competitor-response-engine/src/workflow.py:144"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the rating and any content",
+      "lane": 1,
+      "source": "examples/41-competitor-response-engine/main.py:77"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Result printed for this batch",
+      "lane": 0,
+      "source": "examples/41-competitor-response-engine/main.py:124"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "rate"
+    },
+    {
+      "from": "rate",
+      "to": "gate"
+    },
+    {
+      "from": "gate",
+      "to": "brief",
+      "text": "Yes"
+    },
+    {
+      "from": "gate",
+      "to": "show",
+      "text": "No"
+    },
+    {
+      "from": "brief",
+      "to": "email"
+    },
+    {
+      "from": "brief",
+      "to": "social"
+    },
+    {
+      "from": "brief",
+      "to": "blog"
+    },
+    {
+      "from": "email",
+      "to": "pack"
+    },
+    {
+      "from": "social",
+      "to": "pack"
+    },
+    {
+      "from": "blog",
+      "to": "pack"
+    },
+    {
+      "from": "pack",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Two sample signal batches held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
