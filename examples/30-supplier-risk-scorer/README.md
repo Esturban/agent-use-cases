@@ -2,6 +2,11 @@
 
 Pass in a list of suppliers and their countries of operation and get back a ranked geopolitical risk register. World Bank Worldwide Governance Indicators (WGI) supply the data — no API key, no subscription.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The script fetches World Bank governance scores for each supplier&#x27;s country, then a model turns them into a ranked risk register." src="workflow.svg">
+</picture>
+
 ---
 
 ## What it does
@@ -19,7 +24,7 @@ You pass in a supplier list with countries and get back:
 
 ## How it works
 
-`_resolve_country_code()` maps country names to ISO alpha-3 codes. `_fetch_wgi()` calls the World Bank `/v2/country/{code}/indicator/{indicator}` endpoint for each of four WGI indicators — Political Stability, Rule of Law, Control of Corruption, and Regulatory Quality. Raw scores (range −2.5 to +2.5, higher is better) are passed to `gpt-4o-mini` via structured output, which converts them to a 0–100 risk scale, assigns tiers, surfaces key risks, and writes the portfolio summary as a typed `SupplierRiskRegister`.
+`resolve_country_code()` maps country names to ISO alpha-3 codes. `fetch_wgi()` calls the World Bank `/v2/country/{code}/indicator/{indicator}` endpoint for each of four WGI indicators — Political Stability, Rule of Law, Control of Corruption, and Regulatory Quality. Raw scores (range −2.5 to +2.5, higher is better) are passed to `gpt-4.1-nano` via structured output, which converts them to a 0–100 risk scale, assigns tiers, surfaces key risks, and writes the portfolio summary as a typed `SupplierRiskRegister`.
 
 The World Bank API is fully open — no registration, no rate limits on typical usage, updated annually.
 
@@ -71,7 +76,8 @@ python examples/30-supplier-risk-scorer/main.py
 ```
 30-supplier-risk-scorer/
   src/schema.py      # GovernanceIndicators, SupplierRisk, SupplierRiskRegister
-  src/workflow.py    # World Bank WGI API + LLM risk scoring
+  src/workflow.py    # Gathers the scores and runs the LLM risk scoring
+  src/wb_client.py   # World Bank WGI API calls
   main.py            # Apparel and electronics supplier chains as examples
   README.md
 ```
