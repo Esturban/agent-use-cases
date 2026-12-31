@@ -1,0 +1,129 @@
+{
+  "id": "37-campaign-brief-fan-out",
+  "name": "Campaign brief fan-out",
+  "purpose": "An email, three social posts and a blog outline written from one campaign brief, for a marketing team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ThreadPoolExecutor",
+      "for": "Runs model calls at once"
+    },
+    {
+      "name": "openai",
+      "for": "Python library that calls the model"
+    },
+    {
+      "name": "gpt-4.1-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with the sample campaign brief",
+      "lane": 0,
+      "source": "examples/37-campaign-brief-fan-out/main.py:18"
+    },
+    {
+      "id": "email",
+      "type": "serviceTask",
+      "text": "Write the email",
+      "lane": 2,
+      "source": "examples/37-campaign-brief-fan-out/src/workflow.py:24"
+    },
+    {
+      "id": "social",
+      "type": "serviceTask",
+      "text": "Write three social posts",
+      "lane": 2,
+      "source": "examples/37-campaign-brief-fan-out/src/workflow.py:36"
+    },
+    {
+      "id": "blog",
+      "type": "serviceTask",
+      "text": "Write the blog outline",
+      "lane": 2,
+      "source": "examples/37-campaign-brief-fan-out/src/workflow.py:49"
+    },
+    {
+      "id": "pack",
+      "type": "serviceTask",
+      "text": "Put the three into one content pack",
+      "lane": 1,
+      "source": "examples/37-campaign-brief-fan-out/src/workflow.py:73"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the content pack",
+      "lane": 1,
+      "source": "examples/37-campaign-brief-fan-out/main.py:20"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Content pack ready to read",
+      "lane": 0,
+      "source": "examples/37-campaign-brief-fan-out/main.py:36"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "email"
+    },
+    {
+      "from": "start",
+      "to": "social"
+    },
+    {
+      "from": "start",
+      "to": "blog"
+    },
+    {
+      "from": "email",
+      "to": "pack"
+    },
+    {
+      "from": "social",
+      "to": "pack"
+    },
+    {
+      "from": "blog",
+      "to": "pack"
+    },
+    {
+      "from": "pack",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample campaign brief held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "41-competitor-response-engine lists it as a prerequisite"
+  ],
+  "read": "code"
+}
