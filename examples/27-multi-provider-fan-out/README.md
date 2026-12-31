@@ -39,7 +39,7 @@ Topic: Should a mid-market B2B SaaS company prioritise EMEA expansion or double 
 
 Models queried (3):
 
-  [openai/gpt-4o-mini] confidence=high
+  [openai/gpt-4.1-nano] confidence=high
   Recommendation: Double down on the US market first — capture a dominant position before spreading resources thin across unfamiliar regulatory environments.
   Risks: Slower total addressable market growth | Competitor moves into EMEA unchallenged | Over-reliance on a single geography
   Opportunities: Faster sales cycles | Existing customer expansion revenue | Stronger brand recognition to anchor future EMEA entry
@@ -60,7 +60,7 @@ Points of agreement:
   + Phased geographic expansion reduces execution risk
 
 Points of disagreement:
-  ! Mistral sees near-term EMEA opportunity; GPT-4o-mini and Llama favour a longer US consolidation phase
+  ! Mistral sees near-term EMEA opportunity; GPT-4.1-nano and Llama favour a longer US consolidation phase
   ! Models differ on the revenue threshold that should trigger international expansion
 
 Consolidated recommendation:
