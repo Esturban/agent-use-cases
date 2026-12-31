@@ -2,6 +2,13 @@
 
 Persona-adaptive generation with multi-model claim validation: builds a 3-year financial model, generates tailored fundraising materials per investor persona (VC/PE/family office), then cross-validates every key financial claim across 3 models before finalising.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A forecast is made, pitches are written for three investor types, then three models judge five figures and disputed ones are flagged." src="workflow.svg">
+</picture>
+
+Builds on [18 Fundraising Package Generator](../18-fundraising-agent), [19 Financial Model Builder](../19-financial-modeller), [27 Multi-Provider Fan-Out](../27-multi-provider-fan-out) and [35 Board Memo Synthesizer](../35-board-memo-synthesizer).
+
 ## Business Problem
 
 Fundraising materials written for a VC land flat with a PE firm and confuse a family office. Each audience has a distinct risk tolerance, return profile, and decision vocabulary. At the same time, financial claims in investor materials are only as credible as the models behind them — and a single model's projections can go unchallenged until a sceptical LP asks a hard question.
@@ -14,7 +21,7 @@ This example solves both problems in one pipeline: persona-adaptive writing plus
 CompanyBrief
      |
      v
-_build_projection()          [gpt-4o-mini, OpenAI]
+_build_projection()          [gpt-4.1-nano, OpenAI]
      |
      +---> _build_materials(vc)           --|
      +---> _build_materials(pe)           --+--> parallel (ThreadPoolExecutor)
@@ -22,8 +29,8 @@ _build_projection()          [gpt-4o-mini, OpenAI]
      |
      +---> _extract_key_claims()
                |
-               +---> _validate_claim(claim_1) -> [gpt-4o-mini | mistral-small | llama-3.1-8b]
-               +---> _validate_claim(claim_2) -> [gpt-4o-mini | mistral-small | llama-3.1-8b]
+               +---> _validate_claim(claim_1) -> [gpt-4.1-nano | mistral-small | llama-3.1-8b]
+               +---> _validate_claim(claim_2) -> [gpt-4.1-nano | mistral-small | llama-3.1-8b]
                ...   (all claims validated in parallel; each fans out to 3 models)
      |
      v
@@ -39,13 +46,13 @@ OutreachPackage
 1. Outer fan-out: 3 personas generated concurrently, 5 claims validated concurrently.
 2. Inner fan-out: each claim is sent to 3 validation models simultaneously via OpenRouter.
 
-Total parallel LLM calls at peak: 3 (persona) + 5 x 3 (validation) = 18 concurrent requests.
+Total parallel LLM calls at peak: 5 x 3 (validation) = 15 concurrent requests; the 3 persona calls finish first.
 
 ## Patterns Demonstrated
 
 - **Persona-adaptive generation** — same underlying data, three distinct audience framings
 - **Financial modelling via structured output** — conservative projection with flagged uncertainty
-- **Multi-model fan-out validation** — cross-provider consistency check before claim inclusion
+- **Multi-model fan-out validation** — cross-provider consistency check that flags disputed claims
 - **Nested parallelism** — outer task-level and inner model-level concurrency via `ThreadPoolExecutor`
 - **Flagging dissent** — surface claims where models disagree rather than silently averaging
 
@@ -85,8 +92,8 @@ OPENROUTER_API_KEY=sk-or-...
 ```
 
 Both keys are required:
-- `OPENAI_API_KEY` — primary generation (gpt-4o-mini for projection and persona materials)
-- `OPENROUTER_API_KEY` — multi-model claim validation (gpt-4o-mini + mistral-small + llama-3.1-8b via OpenRouter)
+- `OPENAI_API_KEY` — primary generation (gpt-4.1-nano for projection and persona materials)
+- `OPENROUTER_API_KEY` — multi-model claim validation (gpt-4.1-nano + mistral-small + llama-3.1-8b via OpenRouter)
 
 ### 2. Install dependencies
 
@@ -161,13 +168,13 @@ OUTREACH PACKAGE: ClearPath AI
 
   [PASS] ARR will reach $3,400,000 by end of Year 1.
   Dissenters: 0 / 3
-    openai/gpt-4o-mini                          confirmed       conf=0.88
+    openai/gpt-4.1-nano                         confirmed       conf=0.88
     mistralai/mistral-small-3.2-24b-instruct    confirmed       conf=0.81
     meta-llama/llama-3.1-8b-instruct            confirmed       conf=0.79
 
   [FLAG] EBITDA will reach $-462,400 by Year 3.
   Dissenters: 2 / 3
-    openai/gpt-4o-mini                          disputed        conf=0.72
+    openai/gpt-4.1-nano                         disputed        conf=0.72
     mistralai/mistral-small-3.2-24b-instruct    disputed        conf=0.68
     meta-llama/llama-3.1-8b-instruct            confirmed       conf=0.61
 
