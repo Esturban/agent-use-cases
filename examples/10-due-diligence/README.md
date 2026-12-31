@@ -4,7 +4,10 @@
 
 Investors and acquirers need to read a pile of documents — financials, contracts, regulatory notices, management bios — and surface every risk before signing a deal. This example automates that review, producing a scored risk register with a clear go/no-go recommendation.
 
-![Each document is read on its own, then all findings are merged into one risk report that is printed.](workflow.svg)
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Each document is read on its own, then all findings are merged into one risk report that is printed." src="workflow.svg">
+</picture>
 
 Example [38 Deal Room Analyst](../38-deal-room-analyst) lists this one as a prerequisite.
 
@@ -80,6 +83,8 @@ python examples/10-due-diligence/main.py
 
 ```
 10-due-diligence/
+  src/agents.py      # extract_document and the synthesis call
+  src/prompts.py     # EXTRACTOR_SYSTEM and SYNTHESISER_SYSTEM prompts
   src/schema.py      # DocumentFindings, RiskItem, and DDReport Pydantic models
   src/workflow.py    # Two-stage extract-then-synthesise pipeline
   main.py            # Four sample documents (accounts, contract, bio, ICO notice)

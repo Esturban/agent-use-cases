@@ -97,8 +97,6 @@
       "to": "end"
     }
   ],
-  "on_failure": "The run stops with an error on screen. Findings already made are lost. Nobody else is told.",
-  "takes": "not measured",
   "touches": [
     "OpenAI API",
     "Sample document texts held in main.py",
@@ -110,30 +108,5 @@
   "needed_by": [
     "38-deal-room-analyst lists it as a prerequisite"
   ],
-  "did": "This is an example that someone starts by hand, and no run record is kept.",
-  "covers": [],
-  "gaps": [
-    {
-      "text": "The merge step sees only the findings, not the documents.",
-      "source": "examples/10-due-diligence/src/agents.py:21"
-    },
-    {
-      "text": "The source named on each risk is written by the model. No code checks it.",
-      "source": "examples/10-due-diligence/src/schema.py:34"
-    },
-    {
-      "text": "If the model names no company, a fixed sample name is printed.",
-      "source": "examples/10-due-diligence/main.py:94"
-    },
-    {
-      "text": "No files are opened. Documents must already be text.",
-      "source": "examples/10-due-diligence/src/workflow.py:7"
-    }
-  ],
-  "sense": {
-    "verdict": "keep",
-    "why": "Judged from the code only, as no run record is kept: it reads each document, merges once and prints the report, and errors show on screen.",
-    "change": ""
-  },
   "read": "code"
 }
