@@ -11,7 +11,7 @@ not its own arithmetic.
   <img alt="The model reads each sum, asks for add or multiply as often as it needs, then the answer and every tool call are printed." src="workflow.svg">
 </picture>
 
-**Keys:** `OPENAI_API_KEY`
+**Keys:** `OPENAI_API_KEY` (`demo.py` uses `OPENROUTER_API_KEY`)
 
 ```bash
 python examples/1-basic-react-agent/main.py
