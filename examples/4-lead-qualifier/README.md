@@ -18,7 +18,7 @@ so the score is always explainable -- never a black-box number.
 This is the grounded reasoning pattern: constrain *what* the model scores against,
 then force it to show its work.
 
-**Keys:** `OPENAI_API_KEY`
+**Keys:** `OPENAI_API_KEY` (`demo.py` uses `OPENROUTER_API_KEY`)
 
 ```bash
 python examples/4-lead-qualifier/main.py
