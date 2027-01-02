@@ -124,7 +124,7 @@ def screen_resume(resume_text: str, model: str):
 
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
-        api_key=os.environ["OPENAI_API_KEY"],
+        api_key=os.environ["OPENROUTER_API_KEY"],
     )
 
     completion = client.beta.chat.completions.parse(
