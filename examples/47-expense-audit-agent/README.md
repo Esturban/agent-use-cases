@@ -58,6 +58,6 @@ cp .env.example .env
 cd examples/47-expense-audit-agent
 python main.py
 
-# Launch the Gradio demo (set OPENAI_API_KEY to an OpenRouter key)
+# Launch the Gradio demo (set OPENROUTER_API_KEY in .env)
 python demo.py
 ```

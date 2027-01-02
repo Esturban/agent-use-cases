@@ -17,7 +17,7 @@ every field correctly or the call fails with an error. A `field_validator` on `t
 ensures the agent can never return a zero or negative total -- validation is
 part of the agent's output contract, not an afterthought.
 
-**Keys:** `OPENAI_API_KEY`
+**Keys:** `OPENAI_API_KEY` (`demo.py` uses `OPENROUTER_API_KEY`)
 
 ```bash
 python examples/3-invoice-extractor/main.py

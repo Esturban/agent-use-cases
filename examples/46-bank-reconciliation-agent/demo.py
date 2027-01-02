@@ -149,7 +149,7 @@ def reconcile(bank_csv, gl_csv, period, bank_balance, gl_balance, model):
 
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
-        api_key=os.environ["OPENAI_API_KEY"],
+        api_key=os.environ["OPENROUTER_API_KEY"],
     )
 
     matched_raw, unmatched_bank, unmatched_gl = find_matches(bank_txns, gl_entries)

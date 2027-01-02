@@ -61,7 +61,7 @@ def _badge(text: str) -> str:
 def run_demo(event_description, document_type, amount, cost_centre, period, model):
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
-        api_key=os.environ["OPENAI_API_KEY"],
+        api_key=os.environ["OPENROUTER_API_KEY"],
     )
     user_msg = (
         f"Event: {event_description}\n"
@@ -163,6 +163,6 @@ with gr.Blocks(title="JV Posting Agent", theme=gr.themes.Soft(), css=CSS) as dem
     )
 
 if __name__ == "__main__":
-    if not os.environ.get("OPENAI_API_KEY"):
-        raise EnvironmentError("OPENAI_API_KEY not set — copy .env.example to .env")
+    if not os.environ.get("OPENROUTER_API_KEY"):
+        raise EnvironmentError("OPENROUTER_API_KEY not set — add it to .env")
     demo.launch()

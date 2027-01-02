@@ -99,7 +99,7 @@ L05: equipment, $620, NYC, laptop purchase, receipt=yes"""
 def audit(report_description: str, model: str):
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
-        api_key=os.environ["OPENAI_API_KEY"],
+        api_key=os.environ["OPENROUTER_API_KEY"],
     )
 
     try:

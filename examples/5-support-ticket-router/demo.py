@@ -101,9 +101,9 @@ SAMPLES = [
 
 
 def route_and_draft(subject: str, customer_name: str, customer_email: str, body: str, model: str):
-    api_key = os.environ.get("OPENAI_API_KEY", "")
+    api_key = os.environ.get("OPENROUTER_API_KEY", "")
     if not api_key:
-        err = "OPENAI_API_KEY is not set."
+        err = "OPENROUTER_API_KEY is not set."
         return err, "", "", "", "", "", "", ""
 
     try:

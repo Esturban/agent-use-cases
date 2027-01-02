@@ -85,7 +85,7 @@ payback, and creates budget headroom to fund the invoice automation project.
 ## How to run
 
 ```bash
-# Requires OPENAI_API_KEY in .env
+# Requires OPENAI_API_KEY in .env (demo.py requires OPENROUTER_API_KEY)
 python examples/16-mgmt-consulting/main.py
 ```
 
