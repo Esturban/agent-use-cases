@@ -70,7 +70,7 @@ python main.py
 ### Gradio demo (OpenRouter)
 
 ```bash
-# Prerequisites: OPENAI_API_KEY set to an OpenRouter key in .env
+# Prerequisites: OPENROUTER_API_KEY in .env
 python demo.py
 ```
 
