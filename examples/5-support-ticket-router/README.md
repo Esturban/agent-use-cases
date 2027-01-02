@@ -81,7 +81,7 @@ FROM:   Marcus Torres
 ## How to run
 
 ```bash
-# Requires OPENAI_API_KEY in .env
+# Requires OPENAI_API_KEY in .env (demo.py requires OPENROUTER_API_KEY)
 python examples/5-support-ticket-router/main.py
 ```
 
