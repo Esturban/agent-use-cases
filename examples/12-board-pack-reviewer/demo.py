@@ -233,9 +233,9 @@ def _format_decisions(decisions: list) -> str:
 def review_board_pack(pack_text: str, model: str):
     if not pack_text.strip():
         return "", "", "", "", "", ""
-    api_key = os.environ.get("OPENAI_API_KEY")
+    api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
-        raise gr.Error("OPENAI_API_KEY is not set — export it in your shell or add it as a Space secret.")
+        raise gr.Error("OPENROUTER_API_KEY is not set — export it in your shell or add it as a Space secret.")
     try:
         client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
         completion = client.beta.chat.completions.parse(

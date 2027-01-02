@@ -100,7 +100,7 @@ SUGGESTED QUESTIONS FOR MANAGEMENT:
 ## How to run
 
 ```bash
-# Requires OPENAI_API_KEY in .env
+# Requires OPENAI_API_KEY in .env (demo.py requires OPENROUTER_API_KEY)
 python examples/12-board-pack-reviewer/main.py
 ```
 
