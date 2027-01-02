@@ -73,7 +73,7 @@ def _badge(text: str, color_cls: str) -> str:
 def run_demo(invoice_text: str, model: str):
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
-        api_key=os.environ["OPENAI_API_KEY"],
+        api_key=os.environ["OPENROUTER_API_KEY"],
     )
 
     # Stage 1 — LLM extraction
@@ -216,6 +216,6 @@ with gr.Blocks(title="AP Invoice Processor", theme=gr.themes.Soft(), css=CSS) as
     )
 
 if __name__ == "__main__":
-    if not os.environ.get("OPENAI_API_KEY"):
-        raise EnvironmentError("OPENAI_API_KEY not set — copy .env.example to .env")
+    if not os.environ.get("OPENROUTER_API_KEY"):
+        raise EnvironmentError("OPENROUTER_API_KEY not set — add it to .env")
     demo.launch()

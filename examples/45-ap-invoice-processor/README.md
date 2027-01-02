@@ -44,7 +44,7 @@ A clean invoice goes to the line manager from $10,000 and to the finance control
 
 ```bash
 # From the repo root
-cp .env.example .env        # add your OPENAI_API_KEY
+cp .env.example .env        # add your OPENAI_API_KEY (demo.py requires OPENROUTER_API_KEY)
 pip install -r requirements.txt
 python examples/45-ap-invoice-processor/main.py
 ```
