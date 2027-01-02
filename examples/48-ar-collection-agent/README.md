@@ -58,7 +58,7 @@ cd examples/48-ar-collection-agent
 # Install dependencies (if not already installed at repo level)
 pip install langchain-openai python-dotenv pydantic
 
-# Set your OpenAI API key
+# Set your OpenAI API key (demo.py requires OPENROUTER_API_KEY)
 export OPENAI_API_KEY=sk-...
 
 # Run the collection plan over 6 sample customers
