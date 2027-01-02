@@ -144,9 +144,9 @@ def _format_outline(outline: ProposalOutline) -> str:
 def write_proposal(rfp_text: str, model: str):
     if not rfp_text.strip():
         return "", "", "", "", "", "", "", ""
-    api_key = os.environ.get("OPENAI_API_KEY")
+    api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
-        raise gr.Error("OPENAI_API_KEY is not set — set OPENAI_API_KEY in your shell environment.")
+        raise gr.Error("OPENROUTER_API_KEY is not set — set OPENROUTER_API_KEY in your shell environment.")
     client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
 
     outline_completion = client.beta.chat.completions.parse(
