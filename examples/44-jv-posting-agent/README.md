@@ -20,4 +20,4 @@ python examples/44-jv-posting-agent/main.py
 ```
 
 **Colab workbook:** `jv_posting_workbook.ipynb`
-**Gradio demo:** `python examples/44-jv-posting-agent/demo.py` (set `OPENAI_API_KEY` to an OpenRouter key)
+**Gradio demo:** `python examples/44-jv-posting-agent/demo.py` (set `OPENROUTER_API_KEY` in `.env`)
